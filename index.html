@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Học N2 Cùng Hiếu">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23059669'/%3E%3Cstop offset='50%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Ctext x='64' y='78' text-anchor='middle' fill='white' font-family='sans-serif' font-size='52' font-weight='900'%3EN2%3C/text%3E%3C/svg%3E">
+<title>Học N2 Cùng Hiếu — Từ vựng • Kanji • Ngữ pháp (SRS & Cloud)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-2: #eef2f9;
+    --border: #dce3f0;
+    --text: #161e2e;
+    --text-muted: #5b6782;
+    --shadow: 0 12px 32px -10px rgba(22, 30, 46, 0.14);
+  }
+  body.dark {
+    --bg: #0b101b;
+    --surface: #131b2e;
+    --surface-2: #1b253d;
+    --border: #273452;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.6);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px 16px 48px;
+  }
+  .jp { font-family: 'Noto Sans JP', sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    padding: 14px 18px; box-shadow: var(--shadow); margin-bottom: 20px;
+  }
+  .logo-box { display: flex; align-items: center; gap: 12px; }
+  .logo-badge {
+    background: linear-gradient(135deg, #059669, #4f46e5, #7c3aed);
+    color: #fff; font-weight: 900; font-size: 16px; padding: 10px 14px; border-radius: 13px;
+  }
+  .theme-btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 11px; padding: 8px 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .cards-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 22px;
+  }
+  .hub-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 20px; box-shadow: var(--shadow); text-decoration: none; color: inherit;
+    display: flex; flex-direction: column; gap: 12px; transition: transform 0.16s, border-color 0.16s;
+  }
+  .hub-card:hover { transform: translateY(-4px); border-color: #6366f1; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; }
+  .pill { font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+  .p-vocab { background: #ecfdf5; color: #059669; }
+  .p-kanji { background: #eef2ff; color: #4f46e5; }
+  .p-gram  { background: #f5f3ff; color: #7c3aed; }
+  .p-read  { background: #f0f9ff; color: #0284c7; }
+  .big-kanji { font-size: 32px; font-weight: 900; }
+  .card-title { font-size: 19px; font-weight: 800; }
+  .card-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+  .bar-track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; transition: width 0.3s; }
+  .card-foot { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+  .sub-panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    padding: 18px; box-shadow: var(--shadow);
+  }
+  .lesson-links {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 12px;
+  }
+  .lesson-chip {
+    display: block; text-align: center; text-decoration: none; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 6px; font-size: 12.5px; font-weight: 700; transition: 0.15s;
+  }
+  .lesson-chip:hover { border-color: #7c3aed; color: #7c3aed; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <div class="logo-box">
+      <div class="logo-badge">JLPT N2</div>
+      <div>
+        <h1 style="font-size:18px; font-weight:900;">Học N2 Cùng Hiếu</h1>
+        <div style="font-size:12.5px; color:var(--text-muted);">Hệ thống Flashcard • SRS Anki • Cloud Sync (<code>hocn2cunghieu</code>)</div>
+      </div>
+    </div>
+    <button class="theme-btn" id="themeBtn">🌓 Giao diện</button>
+  </div>
+
+  <div class="cards-grid">
+    <a class="hub-card" href="n2-tuvung-full-19-bai-cloud.html">
+      <div class="card-head">
+        <span class="pill p-vocab">19 BÀI • 920 TỪ</span>
+        <span class="big-kanji jp" style="color:#059669;">言葉</span>
+      </div>
+      <div class="card-title">Từ vựng N2 — 言葉ゲームの漂流記</div>
+      <div class="card-desc">Trọn bộ 19 bài theo Level, phát âm tự động, nghe rảnh tay 🎧, thi thử JLPT Cloze và đồng bộ Cloud.</div>
+      <div class="bar-track"><div class="bar-fill" id="vocabBar" style="background:linear-gradient(90deg,#059669,#4f46e5);"></div></div>
+      <div class="card-foot">
+        <span id="vocabStat">Đã thuộc: 0 / 920</span>
+        <span style="color:#059669;">Mở học →</span>
+      </div>
+    </a>
+
+    <a class="hub-card" href="n2-kanji-all-1-27-cloud.html">
+      <div class="card-head">
+        <span class="pill p-kanji">27 BÀI • 387 CHỮ</span>
+        <span class="big-kanji jp" style="color:#4f46e5;">漢字</span>
+      </div>
+      <div class="card-title">Kanji N2 — 字滅の刃</div>
+      <div class="card-desc">Trọn bộ 27 bài Kanji N2 kèm âm Hán Việt, Kun/On, mẹo nhớ nhanh, ví dụ có Furigana và thi thử JLPT.</div>
+      <div class="bar-track"><div class="bar-fill" id="kanjiBar" style="background:linear-gradient(90deg,#4f46e5,#e11d48);"></div></div>
+      <div class="card-foot">
+        <span id="kanjiStat">Đã thuộc: 0 / 387</span>
+        <span style="color:#4f46e5;">Mở học →</span>
+      </div>
+    </a>
+
+    <a class="hub-card" href="n2-nguphap-all-1-21-cloud.html">
+      <div class="card-head">
+        <span class="pill p-gram">21 BÀI • 144 MẪU</span>
+        <span class="big-kanji jp" style="color:#7c3aed;">文法</span>
+      </div>
+      <div class="card-title">Ngữ pháp N2 — N2 Junbi Pro</div>
+      <div class="card-desc">Trọn bộ 21 bài Ngữ pháp N2 kèm cách kết nối 接続, lưu ý ★, bài tập sắp xếp dấu sao ★ và dịch câu.</div>
+      <div class="bar-track"><div class="bar-fill" id="gramBar" style="background:linear-gradient(90deg,#7c3aed,#2563eb);"></div></div>
+      <div class="card-foot">
+        <span id="gramStat">Đã thuộc: 0 / 144</span>
+        <span style="color:#7c3aed;">Mở học →</span>
+      </div>
+    </a>
+    <a class="hub-card" href="n2-dochieu-all-1-15-cloud.html">
+      <div class="card-head">
+        <span class="pill p-read">15 BÀI • 58 ĐỀ • 86 CÂU</span>
+        <span class="big-kanji jp" style="color:#0284c7;">読解</span>
+      </div>
+      <div class="card-title">Đọc hiểu N2 — 見た瞬間分かる</div>
+      <div class="card-desc">Trọn bộ 15 bài từ Kỹ năng đọc hiểu, Đoạn ngắn, Trung văn, Đối chiếu A/B đến Trường văn &amp; Tìm kiếm thông tin.</div>
+      <div class="bar-track"><div class="bar-fill" id="readBar" style="background:linear-gradient(90deg,#0284c7,#10b981);"></div></div>
+      <div class="card-foot">
+        <span id="readStat">Đã làm: 0 / 86 câu</span>
+        <span style="color:#0284c7;">Mở học →</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="sub-panel">
+    <div style="font-size:15px; font-weight:800;">📑 Truy cập nhanh từng bài lẻ Ngữ pháp N2 (Bài 1 – Bài 21)</div>
+    <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">Tiến độ các bài lẻ và bản tổng hợp 21 bài tự động dùng chung dữ liệu.</div>
+    <div class="lesson-links" id="lessonLinks"></div>
+  </div>
+</div>
+
+<script>
+const darkSaved = localStorage.getItem("hub_dark") === "1";
+if (darkSaved) document.body.classList.add("dark");
+document.getElementById("themeBtn").onclick = () => {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("hub_dark", document.body.classList.contains("dark") ? "1" : "0");
+};
+
+function countMastered(storageKey) {
+  try {
+    const d = JSON.parse(localStorage.getItem(storageKey) || "null");
+    if (!d || !d.progress) return 0;
+    return Object.values(d.progress).filter(v => v === "mastered").length;
+  } catch (e) { return 0; }
+}
+
+const vDone = countMastered("n2_tuvung_kotoba_full_19_v1");
+const kDone = countMastered("n2_kanji_jimetsu_full_1_27_v1");
+const gDone = countMastered("n2_nguphap_junbi_v1");
+
+document.getElementById("vocabStat").textContent = `Đã thuộc: ${vDone} / 920 (${Math.round(vDone/920*100)}%)`;
+document.getElementById("vocabBar").style.width = `${Math.round(vDone/920*100)}%`;
+
+document.getElementById("kanjiStat").textContent = `Đã thuộc: ${kDone} / 387 (${Math.round(kDone/387*100)}%)`;
+document.getElementById("kanjiBar").style.width = `${Math.round(kDone/387*100)}%`;
+
+document.getElementById("gramStat").textContent = `Đã thuộc: ${gDone} / 144 (${Math.round(gDone/144*100)}%)`;
+document.getElementById("gramBar").style.width = `${Math.round(gDone/144*100)}%`;
+
+try { const rd = JSON.parse(localStorage.getItem("n2_dochieu_junbi_v1") || "null"); const rDone = rd && rd.solved ? Object.keys(rd.solved).length : 0; document.getElementById("readStat").textContent = `Đã làm: ${rDone} / 86 câu (${Math.round(rDone/86*100)}%)`; document.getElementById("readBar").style.width = `${Math.round(rDone/86*100)}%`; } catch(e) {}
+
+const linksEl = document.getElementById("lessonLinks");
+for (let i = 1; i <= 21; i++) {
+  const pad = String(i).padStart(2, "0");
+  linksEl.innerHTML += `<a class="lesson-chip" href="bai-${pad}-nguphap-n2.html">Bài ${i}</a>`;
+}
+</script>
+</body>
+</html>

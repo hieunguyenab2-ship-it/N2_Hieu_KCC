@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#7c3aed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="N2 Ngữ Pháp B6">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Ctext x='64' y='78' text-anchor='middle' fill='white' font-family='sans-serif' font-size='48' font-weight='900'%3E文法%3C/text%3E%3C/svg%3E">
+<title>Bài 6: Ngữ pháp N2 (第6課) — N2 Junbi Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-2: #eef2f9;
+    --border: #dce3f0;
+    --text: #161e2e;
+    --text-muted: #5b6782;
+    --primary: #7c3aed;
+    --primary-soft: #f5f3ff;
+    --primary-hover: #6d28d9;
+    --accent: #2563eb;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --blue: #0284c7;
+    --blue-soft: #f0f9ff;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --shadow: 0 10px 30px -10px rgba(22, 30, 46, 0.12);
+    --radius: 16px;
+  }
+  body.dark {
+    --bg: #0b101b;
+    --surface: #131b2e;
+    --surface-2: #1b253d;
+    --border: #273452;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --primary: #8b5cf6;
+    --primary-soft: rgba(139, 92, 246, 0.18);
+    --primary-hover: #a78bfa;
+    --accent: #38bdf8;
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.15);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.15);
+    --blue: #38bdf8;
+    --blue-soft: rgba(56, 189, 248, 0.14);
+    --red: #f87171;
+    --red-soft: rgba(248, 113, 113, 0.15);
+    --shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.55);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { overflow-x: hidden; }
+  body { font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; transition: background 0.2s, color 0.2s; }
+  .jp { font-family: 'Noto Sans JP', sans-serif; }
+  ruby rt { font-size: 0.54em; color: var(--primary); font-weight: 600; }
+  body.hide-furi ruby rt { display: none; }
+
+  #toastContainer { position: fixed; bottom: 20px; right: 20px; z-index: 95; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  .toast-msg { background: #161e2e; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.22); animation: fadeInUp 0.2s ease; text-align: center; }
+  .toast-msg.ok { background: var(--green); }
+  .toast-msg.err { background: var(--red); }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
+  .header-inner { max-width: 1120px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-badge { background: linear-gradient(135deg, #7c3aed, #2563eb); color: #fff; font-weight: 800; font-size: 12px; padding: 6px 9px; border-radius: 10px; white-space: nowrap; }
+  .brand h1 { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand span { font-size: 11.5px; color: var(--text-muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px; }
+
+  .nav-tabs { display: flex; gap: 6px; background: var(--surface-2); padding: 4px; border-radius: 12px; }
+  .nav-tab { border: none; background: transparent; color: var(--text-muted); font-family: inherit; font-size: 13px; font-weight: 600; padding: 8px 13px; border-radius: 9px; cursor: pointer; white-space: nowrap; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+  .nav-tab.active { background: var(--surface); color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .header-actions { display: flex; align-items: center; gap: 6px; }
+  .stat-pill { font-size: 12px; font-weight: 700; background: var(--green-soft); color: var(--green); padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+  .cloud-btn { border: 1px solid var(--border); background: var(--primary-soft); color: var(--primary); border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .cloud-btn.synced { background: var(--green-soft); color: var(--green); border-color: rgba(5,150,105,0.28); }
+  .cloud-btn.syncing { background: var(--amber-soft); color: var(--amber); border-color: rgba(217,119,6,0.28); }
+  .icon-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; padding: 7px 11px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 16px 16px 56px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .toolbar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .pill-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chip { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer; transition: 0.15s; white-space: nowrap; }
+  .chip.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+  .toggle-chip.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Flashcard */
+  .fc-stage { max-width: 780px; margin: 0 auto; }
+  .fc-progress-bar { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
+  .progress-track { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); width: 0%; transition: width 0.25s ease; }
+
+  .card-scene { perspective: 1400px; min-height: 430px; cursor: pointer; user-select: none; touch-action: pan-y; }
+  .card-inner { position: relative; width: 100%; min-height: 430px; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); transform-style: preserve-3d; }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow); padding: 22px; display: flex; flex-direction: column; }
+  .card-back { transform: rotateY(180deg); position: relative; min-height: 430px; cursor: default; }
+  .card-top-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .topic-tag { font-size: 11.5px; font-weight: 700; background: var(--primary-soft); color: var(--primary); padding: 4px 10px; border-radius: 8px; }
+  .mini-btn { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 10px; padding: 6px 11px; font-size: 13px; font-weight: 700; cursor: pointer; min-height: 36px; }
+  .mini-btn.starred { color: #f59e0b; border-color: #f59e0b; background: var(--amber-soft); }
+
+  .front-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 8px; }
+  .grammar-hero { font-size: clamp(28px, 8vw, 48px); font-weight: 900; line-height: 1.3; color: var(--text); }
+  .meaning-hero { font-size: clamp(22px, 6vw, 32px); font-weight: 800; color: var(--primary); line-height: 1.35; }
+  .front-sub { margin-top: 10px; font-size: 14px; color: var(--text-muted); }
+  .front-hint { margin-top: 20px; font-size: 12.5px; color: var(--text-muted); }
+
+  .back-header { padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-top: 10px; }
+  .back-grammar { font-size: clamp(22px, 6vw, 30px); font-weight: 900; }
+  .back-vi { font-size: 18px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+  .conn-box { margin-top: 10px; background: var(--primary-soft); border-left: 4px solid var(--primary); padding: 9px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.55; white-space: pre-line; }
+  .point-box { margin-top: 9px; background: var(--amber-soft); border-left: 4px solid var(--amber); padding: 9px 12px; border-radius: 10px; font-size: 13.2px; line-height: 1.55; white-space: pre-line; }
+  .diff-box { margin-top: 9px; background: var(--blue-soft); border-left: 4px solid var(--blue); padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.55; white-space: pre-line; }
+  .examples-box { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .ex-title { font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+  .ex-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface-2); padding: 9px 12px; border-radius: 10px; font-size: 14.5px; }
+  .ex-jp { font-weight: 600; line-height: 1.75; }
+  .ex-vi { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+
+  .memo-box { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 5px; }
+  .memo-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); display: flex; justify-content: space-between; }
+  .memo-input { width: 100%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 13px; resize: vertical; min-height: 44px; }
+
+  .fc-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+  .nav-arrow { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 11px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; min-height: 46px; }
+  .rate-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: 1; }
+  .rate-btn { border: none; border-radius: 12px; padding: 8px 6px; min-height: 48px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .rate-btn small { font-size: 10.5px; opacity: 0.85; }
+  .rate-hard { background: var(--red-soft); color: var(--red); border: 1px solid rgba(220,38,38,0.25); }
+  .rate-mid { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(217,119,6,0.25); }
+  .rate-easy { background: var(--green-soft); color: var(--green); border: 1px solid rgba(5,150,105,0.25); }
+  .status-dot { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+  .st-new { background: var(--surface-2); color: var(--text-muted); }
+  .st-review { background: var(--amber-soft); color: var(--amber); }
+  .st-mastered { background: var(--green-soft); color: var(--green); }
+
+  /* Summary Cards */
+  .summary-list { display: flex; flex-direction: column; gap: 12px; }
+  .sum-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; cursor: pointer; transition: 0.15s; }
+  .sum-card:hover { border-color: var(--primary); }
+
+  /* Practice: Star Scramble & Translation */
+  .prac-box { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  .prac-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); }
+  .star-sentence { font-size: 17px; line-height: 2; font-weight: 600; margin: 10px 0 14px; }
+  .star-slot { display: inline-flex; align-items: center; justify-content: center; min-width: 68px; padding: 2px 10px; margin: 0 3px; border-bottom: 2.5px solid var(--border); background: var(--surface-2); border-radius: 8px; font-weight: 700; cursor: pointer; vertical-align: middle; min-height: 34px; }
+  .star-slot.is-star { border-bottom-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+  .star-slot.filled { border-bottom-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .star-opts { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .star-opt-btn { border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 11px; padding: 9px 14px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .star-opt-btn.used { opacity: 0.35; pointer-events: none; }
+  .primary-btn { background: var(--primary); color: #fff; border: none; border-radius: 11px; padding: 10px 16px; min-height: 40px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .primary-btn:hover { background: var(--primary-hover); }
+
+  /* Quiz */
+  .quiz-box { max-width: 720px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 22px; box-shadow: var(--shadow); }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .q-opt { border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 14px; padding: 14px 16px; min-height: 52px; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; font-family: inherit; }
+  .q-opt.correct { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+  .q-opt.wrong { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+
+  /* Cloud Modal */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(11, 16, 27, 0.62); backdrop-filter: blur(4px); z-index: 70; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-backdrop.open { display: flex; }
+  .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; width: 100%; max-width: 440px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; }
+  input[type="email"], input[type="password"] { width: 100%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 11px; padding: 10px 12px; font-family: inherit; font-size: 14px; }
+  .google-btn { width: 100%; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 11px; padding: 11px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+
+  @media (max-width: 680px) {
+    .brand span, .brand-badge { display: none; }
+    .nav-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; border-radius: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); }
+    .nav-tab { flex-direction: column; justify-content: center; gap: 2px; padding: 6px 4px; font-size: 11px; }
+    main { padding: 12px 12px calc(86px + env(safe-area-inset-bottom)); }
+    .fc-controls { flex-direction: column; gap: 8px; }
+    .rate-group { width: 100%; order: 1; }
+    .mobile-nav-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; order: 2; }
+    .quiz-options { grid-template-columns: 1fr; }
+    #toastContainer { bottom: calc(74px + env(safe-area-inset-bottom)); left: 14px; right: 14px; }
+  }
+  @media (min-width: 681px) {
+    .mobile-nav-row { display: contents; }
+    #prevCardBtn { order: 1; }
+    .rate-group { order: 2; }
+    #nextCardBtn { order: 3; }
+  }
+</style>
+</head>
+<body>
+
+<div id="toastContainer"></div>
+
+<div class="modal-backdrop" id="cloudModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>☁️ Đồng bộ Cloud (hocn2cunghieu)</h3>
+      <button class="icon-btn" id="closeCloudModalBtn">✕</button>
+    </div>
+    <div id="cloudLoggedInView" style="display:none; flex-direction:column; gap:10px;">
+      <div style="background:var(--green-soft); padding:12px; border-radius:12px;">
+        <div style="font-size:12px; font-weight:700; color:var(--green);">● ĐANG ĐỒNG BỘ TỰ ĐỘNG</div>
+        <div style="font-size:15px; font-weight:800; margin-top:2px;" id="cloudUserEmail"></div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="primary-btn" id="forceSyncBtn" style="flex:1;">🔄 Đồng bộ ngay</button>
+        <button class="icon-btn" id="logoutBtn" style="color:var(--red);">Đăng xuất</button>
+      </div>
+    </div>
+    <div id="cloudAuthFormView" style="display:none; flex-direction:column; gap:10px;">
+      <input type="email" id="authEmailInput" placeholder="Email của bạn...">
+      <input type="password" id="authPassInput" placeholder="Mật khẩu...">
+      <div style="display:flex; gap:8px;">
+        <button class="primary-btn" id="loginEmailBtn" style="flex:1;">Đăng nhập</button>
+        <button class="icon-btn" id="signupEmailBtn">Đăng ký</button>
+      </div>
+      <button class="google-btn" id="googleSignInBtn">🔐 Đăng nhập bằng Google</button>
+      <div id="authErrorMsg" style="display:none; font-size:12px; color:var(--red); background:var(--red-soft); padding:8px; border-radius:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-badge">NGỮ PHÁP N2</div>
+      <div>
+        <h1>Bài 6: Ngữ pháp N2 (第6課)</h1>
+        <span>7 mẫu: かというと • かのようだ • からすると • がる/がらずに • きり • こと/ことだ/ことか • ことで</span>
+      </div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-tab="flashcard"><span>🗂️</span><span>Flashcard</span></button>
+      <button class="nav-tab" data-tab="summary"><span>📖</span><span>Tổng hợp</span></button>
+      <button class="nav-tab" data-tab="practice"><span>⭐</span><span>Bài tập ★</span></button>
+      <button class="nav-tab" data-tab="quiz"><span>⏱️</span><span>Trắc nghiệm</span></button>
+    </div>
+    <div class="header-actions">
+      <span class="stat-pill" id="masteredPill">0/7</span>
+      <button class="cloud-btn" id="cloudStatusBtn">☁️ Đăng nhập</button>
+      <button class="icon-btn" id="themeToggle">🌓</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: FLASHCARD -->
+  <section class="tab-panel active" id="tab-flashcard">
+    <div class="toolbar">
+      <div class="pill-group" id="statusFilterPills">
+        <button class="chip active" data-st="all">Tất cả (7)</button>
+        <button class="chip" data-st="new">Chưa học</button>
+        <button class="chip" data-st="review">Cần ôn</button>
+        <button class="chip" data-st="mastered">Đã thuộc</button>
+        <button class="chip" data-st="starred">Gắn sao ★</button>
+      </div>
+      <div class="pill-group">
+        <button class="chip toggle-chip on" id="toggleFuriBtn">Furigana</button>
+        <button class="chip toggle-chip" id="toggleReverseBtn">Đảo mặt: Nhật → Việt</button>
+        <button class="chip" id="shuffleBtn">🔀 Xáo trộn</button>
+      </div>
+    </div>
+
+    <div class="fc-stage">
+      <div class="fc-progress-bar">
+        <span id="fcCounter">Thẻ 1 / 7</span>
+        <span id="fcStatusBadge" class="status-dot st-new">Chưa học</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="fcProgressFill"></div></div>
+
+      <div class="card-scene" id="cardScene">
+        <div class="card-inner" id="cardInner">
+          <div class="card-face card-front">
+            <div class="card-top-meta">
+              <span class="topic-tag" id="frontPart"></span>
+              <div style="display:flex; gap:6px;">
+                <button class="mini-btn" id="frontAudioBtn">🔊 Nghe ví dụ</button>
+                <button class="mini-btn" id="frontStarBtn">☆</button>
+              </div>
+            </div>
+            <div class="front-center">
+              <div class="grammar-hero jp" id="frontMainText"></div>
+              <div class="front-sub jp" id="frontSubText"></div>
+              <div class="front-hint">👆 Chạm vào thẻ hoặc phím Space để xem cách nối, lưu ý ★ và ví dụ</div>
+            </div>
+          </div>
+
+          <div class="card-face card-back">
+            <div class="card-top-meta">
+              <span class="topic-tag" id="backPart"></span>
+              <div style="display:flex; gap:6px;">
+                <button class="mini-btn" id="backAudioBtn">🔊</button>
+                <button class="mini-btn" id="backStarBtn">☆</button>
+                <button class="mini-btn" id="flipBackBtn">↩</button>
+              </div>
+            </div>
+            <div class="back-header">
+              <div class="back-grammar jp" id="backGrammar"></div>
+              <div class="back-vi" id="backVi"></div>
+            </div>
+            <div class="conn-box jp" id="backConn"></div>
+            <div class="point-box" id="backPoint"></div>
+            <div class="diff-box" id="backDiff" style="display:none;"></div>
+            <div class="examples-box">
+              <div class="ex-title">Câu ví dụ (例文 &amp; Đề thi JLPT)</div>
+              <div id="backExamples"></div>
+            </div>
+            <div class="memo-box" onclick="event.stopPropagation()">
+              <div class="memo-label">
+                <span>📝 Ghi chú cá nhân (tự lưu Cloud)</span>
+                <span id="memoSavedHint" style="color:var(--green); opacity:0;">✓ Đã lưu</span>
+              </div>
+              <textarea class="memo-input" id="personalMemoInput" rows="2" placeholder="Ghi thêm câu tự đặt hoặc lưu ý riêng..."></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-controls">
+        <div class="mobile-nav-row">
+          <button class="nav-arrow" id="prevCardBtn">← Trước</button>
+          <button class="nav-arrow" id="nextCardBtn">Sau →</button>
+        </div>
+        <div class="rate-group">
+          <button class="rate-btn rate-hard" data-rate="new"><span>1: Quên</span><small>Ôn hôm nay</small></button>
+          <button class="rate-btn rate-mid" data-rate="review"><span>2: Cần ôn</span><small>+1 ngày</small></button>
+          <button class="rate-btn rate-easy" data-rate="mastered"><span>3: Đã thuộc</span><small>+3 ngày</small></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: SUMMARY -->
+  <section class="tab-panel" id="tab-summary">
+    <div class="summary-list" id="summaryList"></div>
+  </section>
+
+  <!-- TAB 3: PRACTICE (STAR SCRAMBLE & TRANSLATION) -->
+  <section class="tab-panel" id="tab-practice">
+    <div class="prac-box" id="practiceContainer"></div>
+  </section>
+
+  <!-- TAB 4: QUIZ -->
+  <section class="tab-panel" id="tab-quiz">
+    <div class="quiz-box" id="quizSetupBox">
+      <h2 style="font-size:19px; font-weight:800; margin-bottom:6px;">⏱️ Trắc nghiệm nhanh Bài 6: Ngữ pháp N2 (第6課)</h2>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">Kiểm tra nhận diện ý nghĩa, cách kết nối và chọn mẫu ngữ pháp điền vào câu.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;" id="quizModePills">
+        <button class="chip active" data-qmode="meaning">1. Mẫu ngữ pháp → Nghĩa</button>
+        <button class="chip" data-qmode="grammar">2. Nghĩa → Chọn mẫu ngữ pháp</button>
+        <button class="chip" data-qmode="conn">3. Kiểm tra cách kết nối (接続)</button>
+      </div>
+      <button class="primary-btn" id="startQuizBtn" style="width:100%;">Bắt đầu làm bài (7 câu)</button>
+    </div>
+    <div class="quiz-box" id="quizPlayBox" style="display:none;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+        <span style="font-weight:700;" id="quizProgressLabel"></span>
+        <span class="stat-pill" id="quizScoreLabel">Điểm: 0</span>
+      </div>
+      <div id="quizQuestionArea" style="font-size:18px; line-height:1.6;"></div>
+      <div class="quiz-options" id="quizOptionsArea"></div>
+      <div id="quizFeedback" style="margin-top:12px; font-size:13.5px;"></div>
+      <button class="primary-btn" id="nextQuizBtn" style="display:none; width:100%; margin-top:12px;">Câu tiếp theo →</button>
+    </div>
+    <div class="quiz-box" id="quizResultBox" style="display:none;"></div>
+  </section>
+</main>
+
+<script>
+const DEFAULT_FIREBASE_CONFIG = {
+  "apiKey": "AIzaSyDGnhP8MgcVryi0gZ5jA3szHAwvqgWakQg",
+  "authDomain": "hocn2cunghieu.firebaseapp.com",
+  "projectId": "hocn2cunghieu",
+  "storageBucket": "hocn2cunghieu.firebasestorage.app",
+  "messagingSenderId": "235474221594",
+  "appId": "1:235474221594:web:79b669cb908c9e0a482fa3",
+  "measurementId": "G-DS7KH2D0DT"
+};
+const GRAMMAR_DATA = [{"id": 34, "b": 6, "part": "Bài 6.1", "g": "〜かというと・〜かといえば", "r": "〜かというと・〜かといえば", "vi": "Nếu nói là... (thì thật ra không hẳn)", "conn": "Thể thông thường ＋ かというと / かといえば\n(Nghi vấn từ ＋ かというと〜からだ)", "pt": "① Nếu nói là A thì thật ra không hẳn như vậy (vế sau thường là phủ định nhẹ: 〜ではない, 〜とは限らない, そうでもない).\n② Đi với từ để hỏi (なぜ〜かというと): Tự đặt câu hỏi rồi tự giải thích lý do phía sau.\n③ Cụm 「どちらかというと」: Nếu chọn 1 trong 2 thì nghiêng về...", "diff": "かというと（phủ định nhẹ phía sau）vs どちらかというと（nghiêng về lựa chọn nào hơn）.", "ex": [["なぜ日本語{にほんご}を勉強{べんきょう}しているかというと、N2になれば給料{きゅうりょう}が2倍{ばい}上{あ}がるからです。", "Lý do tôi đang học tiếng Nhật là vì nếu đỗ N2 thì lương sẽ tăng gấp đôi."], ["お金{かね}があるから幸{しあわ}せかというと、もちろん、そうとは限{かぎ}らない。", "Nếu nói vì có tiền nên hạnh phúc thì tất nhiên không hẳn là như vậy."], ["A: あなたは楽天的な性格{らくてんてきなせいかく}ですか？ B: どちらかというと前向{まえむ}き思考{しこう}な人間{にんげん}ですね。", "A: Bạn có tính cách lạc quan không? B: Nếu chọn thì tôi nghiêng về kiểu người suy nghĩ tích cực."]], "star_q": {"pre": "文章がうまければ", "post": "はない。", "opts": ["かというと", "そんなこと", "誰でも作家に", "なれる"], "order": [2, 3, 0, 1], "star_idx": 2, "trans": "Nếu nói cứ viết văn giỏi là ai cũng thành nhà văn được thì không hẳn như vậy."}, "trans_q": {"vi": "Tôi đã bị anh ấy làm cho thất vọng. Nhưng nếu nói là tôi không còn tin tưởng nữa, thì cũng không hẳn như vậy.", "jp": "彼{かれ}にはがっかりさせられた。でも、もう信{しん}じていないかというと、そういうわけでもない。"}}, {"id": 35, "b": 6, "part": "Bài 6.1", "g": "〜かのようだ", "r": "〜かのようだ", "vi": "Cứ như là...", "conn": "Thể thông thường (なAな / なAである / Nである) ＋ かのようだ / かのように / かのようなN", "pt": "① Thực tế không phải như vậy nhưng trông cứ như là thế (thường đi kèm với 「まるで」).\n② So với 「〜ようだ」 thì 「〜かのようだ」 nhấn mạnh cảm giác giống thật hơn (dùng nhiều trong văn viết, miêu tả).", "diff": "ようだ (nhận định, suy đoán thông thường) vs かのようだ (nhấn mạnh sự ví von: thực tế không phải nhưng cứ y như thật).", "ex": [["けんかしていたのに、まるで何事{なにごと}もなかったかのように話{はな}している。", "Rõ ràng vừa cãi nhau xong mà nói chuyện cứ như thể chưa từng có chuyện gì xảy ra."], ["友達{ともだち}に久{ひさ}しぶりに会{あ}ったら、病気{びょうき}であるかのように痩{や}せていた。", "Lâu ngày gặp lại bạn thì thấy cậu ấy gầy rộc đi cứ như đang bị bệnh vậy."], ["10月{がつ}なのに暑{あつ}くて、まるで夏{なつ}に戻{もど}ったかのようだ。", "Tháng 10 rồi mà vẫn nóng cứ như quay trở lại mùa hè vậy."]], "star_q": {"pre": "彼女の喜ぶ様子はまるで", "post": "。", "opts": ["かのようだ", "もらった", "自分が", "賞を"], "order": [2, 3, 1, 0], "star_idx": 1, "trans": "Dáng vẻ vui mừng của cô ấy cứ như thể chính bản thân cô ấy nhận được giải thưởng vậy."}, "trans_q": {"vi": "Xung quanh mắt anh ấy sưng lên cứ như là đã đánh nhau vậy.", "jp": "彼{かれ}の目{め}の周{まわ}りは、まるでけんかをしたかのように腫{は}れていた。"}}, {"id": 36, "b": 6, "part": "Bài 6.1", "g": "〜からすると・〜からすれば", "r": "〜からすると・〜からすれば", "vi": "Xét từ mặt... / Đứng từ lập trường...", "conn": "N (hoặc Vること) ＋ からすると / からすれば / からして", "pt": "① Đứng từ lập trường, quan điểm của đối tượng nào đó để nhìn nhận (私からすると, 教師からすると).\n② Dựa trên căn cứ, dấu hiệu bên ngoài để đưa ra phán đoán (今の雲の様子からすると, あの話し方からすると).", "diff": "私からすると (đứng từ lập trường của tôi) vs 雲の様子からすると (căn cứ từ trạng thái mây).", "ex": [["通勤{つうきん}に片道{かたみち}1時間{じかん}？私{わたし}からすると無理{むり}だね。", "Đi làm mất 1 tiếng một chiều á? Đứng từ góc độ của tôi thì chịu thua đấy."], ["A: 明日{あした}の天気{てんき}はどうでしょうか。 B: 今{いま}の雲{くも}の様子{ようす}からすると、おそらく雨{あめ}だと思{おも}います。", "A: Thời tiết ngày mai thế nào nhỉ? B: Nhìn từ tình hình mây hiện tại thì có lẽ trời sẽ mưa."], ["教師{きょうし}からすると、課外活動{かがいかつどう}は結構準備{けっこうじゅんび}が大変{たいへん}なんですよ。", "Đứng từ góc độ giáo viên thì hoạt động ngoại khóa chuẩn bị khá vất vả đấy."]], "star_q": {"pre": "毎年、合格者の80パーセントが", "post": "この試験に合格するのは簡単ではないだろう。", "opts": ["実務経験者ということ", "私が", "ことからすると", "未経験者の"], "order": [0, 2, 3, 1], "star_idx": 2, "trans": "Xét từ việc hàng năm 80% người đỗ là người có kinh nghiệm thực tế thì người chưa có kinh nghiệm như tôi đỗ kỳ thi này chắc không dễ dàng gì."}, "trans_q": {"vi": "Xét từ thực lực của mọi người thì tôi nghĩ các bạn có thể đỗ được.", "jp": "みなさんの実力{じつりょく}からすると、合格{ごうかく}できると思{おも}います。"}}, {"id": 37, "b": 6, "part": "Bài 6.2", "g": "〜がる・〜がらずに", "r": "〜がる・〜がらずに", "vi": "Cảm thấy / Tỏ ra / Muốn (ngôi thứ 3)", "conn": "いA (bỏ い) / なA (bỏ な) / Vたい (bỏ い) ＋ がる・がっている・がらずに", "pt": "① Biến tính từ chỉ cảm xúc hoặc thể 「〜たい」 thành động từ để miêu tả cảm xúc, mong muốn của NGƯỜI KHÁC (ngôi thứ 3, không dùng cho bản thân ở hiện tại).\n② 「〜がる」: Thói quen, tính cách | 「〜がっている」: Cảm xúc ngay lúc này.\n③ 「〜がらずに」: Không ngại ngần, không sợ hãi mà làm gì.", "diff": "欲しい → 欲しがる | 食べたい → 食べたがる | 恥ずかしい → 恥ずかしがらずに.", "ex": [["うちの子供{こども}はいつも肉{にく}を食{た}べたがります。今日{きょう}も大{おお}きい肉{にく}を見{み}て食{た}べたがっています。", "Con nhà tôi lúc nào cũng thích ăn thịt. Hôm nay nhìn thấy miếng thịt to cũng đang đòi ăn."], ["大丈夫{だいじょうぶ}ですよ。怖{こわ}がらずに、恥{は}ずかしがらずに堂々{どうどう}と話{はな}してください。", "Không sao đâu. Đừng sợ sệt, đừng ngại ngùng, hãy cứ nói chuyện một cách tự tin nhé."], ["3歳{さい}ぐらいになると質問{しつもん}が多{おお}くなりますが、面倒{めんどう}くさがらずにきちんと答{こた}えてあげましょう。", "Tầm 3 tuổi trẻ sẽ hỏi rất nhiều nhưng đừng tỏ ra phiền phức mà hãy trả lời tử tế cho bé."]], "star_q": {"pre": "入学当日はほとんどの", "post": "１日も経てば、すぐ心を開き始める。", "opts": ["子供が", "けれど", "恥ずかしがって", "いる"], "order": [0, 2, 3, 1], "star_idx": 2, "trans": "Vào ngày nhập học hầu hết bọn trẻ đều ngại ngùng nhưng chỉ cần qua 1 ngày là bắt đầu cởi mở ngay."}, "trans_q": {"vi": "Vì có những trường hợp đối phương không thích nên tôi định sẽ chú ý.", "jp": "相手{あいて}が嫌{いや}がる場合{ばあい}もあるので、気{き}を付{つ}けようと思{おも}う。"}}, {"id": 38, "b": 6, "part": "Bài 6.2", "g": "〜きり・〜きりだ", "r": "〜きり・〜きりだ", "vi": "Kể từ sau khi... (thì không) / Chỉ...", "conn": "① Vた ＋ きり（だ） (Kể từ sau lần đó thì không làm nữa)\n② N (số lượng ít) ＋ きり（だ） (Chỉ có...)", "pt": "① 「Vた＋きり」: Sau khi làm V xong thì trạng thái đó kéo dài, hành động tiếp theo mong đợi đã không xảy ra.\n② 「N＋きり」: Chỉ có bấy nhiêu (mang sắc thái ít ỏi: 二人きり, 一度きり, 寝たきり).", "diff": "て以来 (trạng thái tiếp diễn trung tính) vs たきり (kỳ vọng hành động tiếp theo nhưng bặt vô âm tín).", "ex": [["彼{かれ}は「5分後{ふんご}に電話{でんわ}する」と言{い}ったきり、全然連絡{ぜんぜんれんらく}してこない。", "Anh ta bảo \"5 phút nữa gọi lại\" xong từ đó bặt vô âm tín chẳng liên lạc gì."], ["人生{じんせい}は一度{いちど}きりですから、やりたいことをやりましょう！", "Cuộc đời chỉ có một lần duy nhất thôi nên hãy làm những điều mình muốn nhé!"], ["こんな難{むずか}しい曲{きょく}は弾{ひ}けませんよ。ギターは5年前{ねんまえ}に習{なら}ったきりですから。", "Bản nhạc khó thế này tôi không đánh được đâu. Đàn guitar từ hồi học 5 năm trước đến giờ tôi chưa đụng lại."], ["父{ちち}が寝{ね}たきり状態{じょうたい}でして、私{わたし}が介護{かいご}をする必要{ひつよう}があります。", "Bố tôi đang nằm liệt giường nên tôi cần phải chăm sóc."]], "star_q": {"pre": "先輩の家にはピアノがある。3年前に", "post": "だと言っていた。", "opts": ["時に", "一度弾いたきり", "海外に引っ越した", "友達からもらったもので"], "order": [3, 2, 0, 1], "star_idx": 2, "trans": "Nhà tiền bối có cây đàn piano. Anh ấy bảo đó là đồ bạn tặng và kể từ lúc bạn chuyển ra nước ngoài 3 năm trước thì mới chơi đúng 1 lần rồi để đó."}, "trans_q": {"vi": "Anh Shin kể từ lúc đi uống vào tối qua vẫn chưa quay lại. Không biết là giờ đang ở đâu nữa?", "jp": "シンさんは昨夜飲{さくやの}みに行{い}ったきり、まだ戻{もど}っていない。今{いま}どこにいるんだろう？"}}, {"id": 39, "b": 6, "part": "Bài 6.2", "g": "〜こと・〜ことだ・〜ことか", "r": "〜こと・〜ことだ・〜ことか", "vi": "Phải, không được (quy định) / Nên (khuyên) / Thật là biết bao!", "conn": "① Vる / Vない ＋ こと (Quy định, mệnh lệnh)\n② Vる / Vない ＋ ことだ (Lời khuyên nên làm)\n③ なんと / どんなに / どれほど ＋ Thể thông thường ＋ ことか (Cảm thán)", "pt": "① 「〜こと」: Dùng trong thông báo, nội quy, bảng hướng dẫn (メールはすぐ返すこと / 触らないこと).\n② 「〜ことだ」: Đưa ra lời khuyên \"cách tốt nhất là nên...\" (warm & clear advice).\n③ 「〜ことか」: Cảm thán mức độ vô cùng to lớn (どれほど退屈なことか / 何度注意したことか).", "diff": "Phân biệt 3 đuôi: 〜こと (nội quy) | 〜ことだ (lời khuyên) | 〜ことか (cảm thán với どんなに・どれほど).", "ex": [["薬品{やくひん}などは子供{こども}の手{て}が届{とど}かないように、下{した}の棚{たな}に置{お}かないこと。", "Các loại hóa chất thuốc men không được để ở kệ dưới để trẻ em không với tay tới."], ["風邪{かぜ}を早{はや}く治{なお}したいんだったら、暖{あたた}かくしてゆっくり寝{ね}ることだ。", "Nếu muốn nhanh khỏi cảm thì cách tốt nhất là giữ ấm rồi ngủ nghỉ ngơi."], ["つまらない話{はなし}を3時間{じかん}も聞{き}かされる身{み}になってください。どれほど退屈{たいくつ}なことか。", "Hãy thử đặt mình vào vị trí bị bắt nghe câu chuyện nhàm chán suốt 3 tiếng xem. Chán ngán biết nhường nào!"]], "star_q": {"pre": "風邪を早く", "post": "。", "opts": ["寝ることだ", "治したいなら", "ゆっくり", "暖かくして"], "order": [1, 3, 2, 0], "star_idx": 2, "trans": "Nếu muốn nhanh khỏi cảm thì nên giữ ấm và ngủ nghỉ ngơi."}, "trans_q": {"vi": "Để có sức khỏe tốt, hãy ngủ ngon và đừng căng thẳng.", "jp": "健康{けんこう}を保{たも}つためには、よく寝{ね}てストレスをためないことだ。"}}, {"id": 40, "b": 6, "part": "Bài 6.2", "g": "〜ことで", "r": "〜ことで", "vi": "Bằng việc... / Nhờ việc...", "conn": "Vる / Vた ＋ ことで\nN ＋ のことで (về chuyện / liên quan đến...)", "pt": "① Diễn tả phương tiện, cách thức hoặc nguyên nhân dẫn đến kết quả (nhấn mạnh vào KẾT QUẢ đạt được ở vế sau).\n② So với 「〜ことによって」 thì 「〜ことで」 nhấn mạnh kết quả hơn và dùng tự nhiên trong cả văn nói lẫn văn viết.", "diff": "〜ことで (nhấn mạnh kết quả đạt được) vs 〜ことによって (nhấn mạnh phương pháp/cách thức).", "ex": [["悩{なや}んでいる時{とき}は、誰{だれ}かに話{はなし}をじっくり聞{き}いてもらうことで気持{きも}ちが楽{らく}になる場合{ばあい}もある。", "Khi đang phiền muộn, cũng có trường hợp nhờ được ai đó lắng nghe kỹ câu chuyện mà tâm trạng nhẹ nhõm hơn."], ["中田{なかた}さんは、去年{きょねん}の国際{こくさい}バイオリンコンクールで優勝{ゆうしょう}したことで、数多{かずおお}くの人々{ひとびと}に知{し}られるようになった。", "Anh Nakata nhờ giành giải nhất cuộc thi violin quốc tế năm ngoái mà được rất nhiều người biết đến."], ["注射{ちゅうしゃ}を打{う}つことで、病気{びょうき}を予防{よぼう}する。", "Phòng ngừa bệnh tật bằng việc tiêm vắc-xin."]], "star_q": {"pre": "", "post": "興味を持つようになった。", "opts": ["文化に", "異なる", "留学した", "ことで"], "order": [2, 3, 1, 0], "star_idx": 2, "trans": "Nhờ việc đi du học mà tôi đã bắt đầu có hứng thú với các nền văn hóa khác nhau."}, "trans_q": {"vi": "Nghe nói giám đốc có chuyện muốn hỏi cậu, liên quan đến bản báo cáo cậu nộp tuần trước.", "jp": "先週提出{せんしゅうていしゅつ}したレポートのことで、社長{しゃちょう}が聞{き}きたいことがあるそうだよ。"}}];
+const STORAGE_KEY = "n2_nguphap_junbi_v1";
+
+let state = {
+  status: "all", reverse: false, furigana: true, dark: false,
+  progress: {}, stars: {}, srs: {}, notes: {}, updatedAt: 0
+};
+try {
+  const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  if (s) state = { ...state, ...s };
+} catch (e) {}
+
+function todayKey(offset = 0) {
+  const d = new Date(); d.setDate(d.getDate() + offset);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function saveState(sync = true) {
+  state.updatedAt = Date.now();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  if (sync) scheduleCloudSync();
+}
+function showToast(msg, type = "") {
+  const el = document.createElement("div");
+  el.className = `toast-msg ${type}`;
+  el.textContent = msg;
+  document.getElementById("toastContainer").appendChild(el);
+  setTimeout(() => el.remove(), 2200);
+}
+function formatRuby(t) { return String(t||"").replace(/([^\s\{\}]+)\{([^\{\}]+)\}/g, "<ruby>$1<rt>$2</rt></ruby>"); }
+function stripRuby(t) { return String(t||"").replace(/\{([^\{\}]+)\}/g, ""); }
+function speakJP(t) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(stripRuby(t));
+  u.lang = "ja-JP"; u.rate = 0.9;
+  window.speechSynthesis.speak(u);
+}
+function getStatus(id) { return state.progress[id] || "new"; }
+
+// Firebase Sync (saves under users/{uid}.grammar)
+let fbAuth = null, fbDb = null, currentUser = null, syncTimer = null;
+function setCloudBtn(cls, txt) {
+  const b = document.getElementById("cloudStatusBtn");
+  b.classList.remove("synced", "syncing");
+  if (cls) b.classList.add(cls);
+  b.textContent = txt;
+}
+async function pushCloud(silent = true) {
+  if (!fbDb || !currentUser) return;
+  setCloudBtn("syncing", "⏳ Lưu...");
+  try {
+    await fbDb.collection("users").doc(currentUser.uid).set({
+      email: currentUser.email || "",
+      grammar: { progress: state.progress, stars: state.stars, srs: state.srs, notes: state.notes, updatedAt: Date.now() }
+    }, { merge: true });
+    setCloudBtn("synced", "☁️ Đã lưu");
+    if (!silent) showToast("Đã đồng bộ Ngữ pháp lên Cloud!", "ok");
+  } catch (e) { setCloudBtn("", "⚠️ Lỗi Cloud"); }
+}
+function scheduleCloudSync() {
+  if (!fbDb || !currentUser) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => pushCloud(true), 900);
+}
+function initFirebase() {
+  if (typeof firebase === "undefined") return;
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(DEFAULT_FIREBASE_CONFIG);
+    fbAuth = firebase.auth(); fbDb = firebase.firestore();
+    fbAuth.onAuthStateChanged(u => {
+      currentUser = u;
+      updateModal();
+      if (u) {
+        fbDb.collection("users").doc(u.uid).onSnapshot(doc => {
+          if (doc.exists && doc.data().grammar) {
+            const g = doc.data().grammar;
+            if ((g.updatedAt || 0) > (state.updatedAt || 0)) {
+              state.progress = { ...state.progress, ...(g.progress || {}) };
+              state.stars = { ...state.stars, ...(g.stars || {}) };
+              state.srs = { ...state.srs, ...(g.srs || {}) };
+              state.notes = { ...state.notes, ...(g.notes || {}) };
+              state.updatedAt = g.updatedAt;
+              saveState(false); renderAll();
+            }
+          } else pushCloud(true);
+        });
+      }
+    });
+  } catch (e) {}
+}
+function updateModal() {
+  const li = document.getElementById("cloudLoggedInView"), af = document.getElementById("cloudAuthFormView");
+  if (currentUser) {
+    li.style.display = "flex"; af.style.display = "none";
+    document.getElementById("cloudUserEmail").textContent = currentUser.email || "";
+    setCloudBtn("synced", "☁️ Đã lưu");
+  } else {
+    li.style.display = "none"; af.style.display = "flex";
+    setCloudBtn("", "☁️ Đăng nhập");
+  }
+}
+document.getElementById("cloudStatusBtn").onclick = () => { document.getElementById("cloudModal").classList.add("open"); updateModal(); };
+document.getElementById("closeCloudModalBtn").onclick = () => document.getElementById("cloudModal").classList.remove("open");
+document.getElementById("cloudModal").onclick = e => { if (e.target.id === "cloudModal") document.getElementById("cloudModal").classList.remove("open"); };
+document.getElementById("forceSyncBtn").onclick = () => pushCloud(false);
+document.getElementById("logoutBtn").onclick = async () => { await fbAuth.signOut(); showToast("Đã đăng xuất."); };
+document.getElementById("loginEmailBtn").onclick = async () => {
+  try {
+    await fbAuth.signInWithEmailAndPassword(document.getElementById("authEmailInput").value.trim(), document.getElementById("authPassInput").value);
+    document.getElementById("cloudModal").classList.remove("open"); showToast("Đăng nhập thành công!", "ok");
+  } catch (e) { const err = document.getElementById("authErrorMsg"); err.textContent = e.message; err.style.display = "block"; }
+};
+document.getElementById("signupEmailBtn").onclick = async () => {
+  try {
+    await fbAuth.createUserWithEmailAndPassword(document.getElementById("authEmailInput").value.trim(), document.getElementById("authPassInput").value);
+    document.getElementById("cloudModal").classList.remove("open"); showToast("Tạo tài khoản thành công!", "ok");
+  } catch (e) { const err = document.getElementById("authErrorMsg"); err.textContent = e.message; err.style.display = "block"; }
+};
+document.getElementById("googleSignInBtn").onclick = async () => {
+  try {
+    await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    document.getElementById("cloudModal").classList.remove("open"); showToast("Đăng nhập Google thành công!", "ok");
+  } catch (e) { const err = document.getElementById("authErrorMsg"); err.textContent = "Cần chạy trên GitHub Pages/HTTPS để dùng nút Google."; err.style.display = "block"; }
+};
+
+// Deck & Flashcard
+let deck = [], idx = 0, flipped = false;
+function rebuildDeck(keepId = null) {
+  deck = GRAMMAR_DATA.filter(x => {
+    if (state.status === "starred") return !!state.stars[x.id];
+    if (state.status !== "all") return getStatus(x.id) === state.status;
+    return true;
+  });
+  idx = keepId ? Math.max(0, deck.findIndex(x => x.id === keepId)) : 0;
+  flipped = false;
+  renderAll();
+}
+
+function renderFlashcard() {
+  document.getElementById("cardInner").classList.toggle("flipped", flipped);
+  if (!deck.length) {
+    document.getElementById("fcCounter").textContent = "0 / 0 thẻ";
+    document.getElementById("frontMainText").textContent = "Trống";
+    document.getElementById("frontSubText").textContent = "Không có mẫu ngữ pháp nào khớp bộ lọc.";
+    return;
+  }
+  if (idx >= deck.length) idx = 0;
+  const item = deck[idx];
+  const st = getStatus(item.id);
+  const starred = !!state.stars[item.id];
+  document.getElementById("fcCounter").textContent = `Mẫu ${idx + 1} / ${deck.length}`;
+  document.getElementById("fcProgressFill").style.width = `${((idx + 1) / deck.length) * 100}%`;
+  const sb = document.getElementById("fcStatusBadge");
+  sb.className = `status-dot st-${st}`;
+  sb.textContent = st === "mastered" ? "Đã thuộc" : st === "review" ? "Cần ôn" : "Chưa học";
+
+  document.getElementById("frontPart").textContent = `${item.part} • #${item.id}`;
+  document.getElementById("backPart").textContent = `${item.part} • #${item.id}`;
+
+  const fm = document.getElementById("frontMainText");
+  const fs = document.getElementById("frontSubText");
+  if (state.reverse) {
+    fm.className = "meaning-hero"; fm.textContent = item.vi;
+    fs.textContent = item.conn.split("\n")[0];
+  } else {
+    fm.className = "grammar-hero jp"; fm.textContent = item.g;
+    fs.textContent = state.furigana ? item.r : "";
+  }
+
+  ["frontStarBtn", "backStarBtn"].forEach(id => {
+    const b = document.getElementById(id);
+    b.textContent = starred ? "★" : "☆";
+    b.classList.toggle("starred", starred);
+  });
+
+  document.getElementById("backGrammar").textContent = `${item.g} (${item.r})`;
+  document.getElementById("backVi").textContent = item.vi;
+  document.getElementById("backConn").innerHTML = `<strong>🔗 Cách kết nối (接続):</strong>\n${item.conn}`;
+  document.getElementById("backPoint").innerHTML = `<strong>★ Lưu ý (ポイント):</strong>\n${item.pt}`;
+  const diffEl = document.getElementById("backDiff");
+  if (item.diff) { diffEl.style.display = "block"; diffEl.innerHTML = `<strong>⚖️ Phân biệt:</strong>\n${item.diff}`; }
+  else diffEl.style.display = "none";
+
+  document.getElementById("backExamples").innerHTML = item.ex.map(([jp, vi]) => `
+    <div class="ex-item">
+      <div><div class="ex-jp jp">${formatRuby(jp)}</div><div class="ex-vi">${vi}</div></div>
+      <button class="mini-btn" onclick="event.stopPropagation(); speakJP('${jp.replace(/'/g,"\\'")}')">🔊</button>
+    </div>
+  `).join("");
+  document.getElementById("personalMemoInput").value = state.notes[item.id] || "";
+}
+
+let memoT = null;
+document.getElementById("personalMemoInput").addEventListener("input", e => {
+  if (!deck[idx]) return;
+  const id = deck[idx].id;
+  if (e.target.value.trim()) state.notes[id] = e.target.value; else delete state.notes[id];
+  clearTimeout(memoT);
+  memoT = setTimeout(() => {
+    saveState(true);
+    const h = document.getElementById("memoSavedHint"); h.style.opacity = 1;
+    setTimeout(() => h.style.opacity = 0, 1200);
+  }, 450);
+});
+
+function renderSummary() {
+  document.getElementById("summaryList").innerHTML = GRAMMAR_DATA.map((item, i) => {
+    const st = getStatus(item.id);
+    const lbl = st === "mastered" ? "Đã thuộc" : st === "review" ? "Cần ôn" : "Chưa học";
+    return `
+      <div class="sum-card" onclick="openCard(${item.id})">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+          <span class="topic-tag">${i + 1}. ${item.part}</span>
+          <span class="status-dot st-${st}">${lbl}</span>
+        </div>
+        <div style="font-size:20px; font-weight:900;" class="jp">${item.g} <span style="font-size:13px; color:var(--text-muted); font-weight:600;">(${item.r})</span></div>
+        <div style="font-size:15px; font-weight:700; color:var(--primary); margin:4px 0 8px;">${item.vi}</div>
+        <div style="font-size:12.5px; background:var(--surface-2); padding:7px 10px; border-radius:9px; white-space:pre-line;" class="jp"><strong>接続:</strong> ${item.conn}</div>
+        <div style="font-size:13.5px; margin-top:8px;" class="jp">例: ${formatRuby(item.ex[0][0])}<br><span style="font-size:12px; color:var(--text-muted);">${item.ex[0][1]}</span></div>
+      </div>
+    `;
+  }).join("");
+}
+
+window.openCard = id => {
+  state.status = "all";
+  document.querySelectorAll("#statusFilterPills .chip").forEach(c => c.classList.toggle("active", c.dataset.st === "all"));
+  rebuildDeck(id);
+  switchTab("flashcard");
+};
+
+// Interactive Star Scramble (問題2) & Translation (問題3)
+const starAnswers = {};
+function renderPractice() {
+  document.getElementById("practiceContainer").innerHTML = GRAMMAR_DATA.map((item, i) => {
+    const sq = item.star_q;
+    if (!starAnswers[item.id]) starAnswers[item.id] = [null, null, null, null];
+    const cur = starAnswers[item.id];
+    const slotsHtml = [0,1,2,3].map(pos => {
+      const optIdx = cur[pos];
+      const isStar = pos === sq.star_idx;
+      const txt = optIdx !== null ? sq.opts[optIdx] : (isStar ? "★" : "＿＿");
+      return `<span class="star-slot ${isStar ? "is-star" : ""} ${optIdx !== null ? "filled" : ""}" onclick="clearSlot(${item.id}, ${pos})">${txt}</span>`;
+    }).join(" ");
+    const optsHtml = sq.opts.map((opt, oi) => {
+      const used = cur.includes(oi);
+      return `<button class="star-opt-btn jp ${used ? "used" : ""}" onclick="pickOpt(${item.id}, ${oi})">${oi + 1}. ${opt}</button>`;
+    }).join("");
+    return `
+      <div class="prac-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="topic-tag">Câu ${i + 1} • Ôn mẫu ${item.g}</span>
+          <button class="mini-btn" onclick="resetStar(${item.id})">↺ Làm lại</button>
+        </div>
+        <div class="star-sentence jp">${sq.pre} ${slotsHtml} ${sq.post}</div>
+        <div class="star-opts">${optsHtml}</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="primary-btn" onclick="checkStar(${item.id})">Kiểm tra đáp án ★</button>
+          <button class="icon-btn" onclick="revealStar(${item.id})">Xem lời giải</button>
+        </div>
+        <div id="starFb_${item.id}" style="margin-top:10px; font-size:13.5px;"></div>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);">
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:4px;">✍️ BÀI TẬP DỊCH (問題3):</div>
+          <div style="font-size:14px; font-weight:600; margin-bottom:8px;">🇻🇳 ${item.trans_q.vi}</div>
+          <button class="chip" onclick="this.nextElementSibling.style.display='block'; this.style.display='none';">👀 Xem câu dịch mẫu</button>
+          <div style="display:none; background:var(--green-soft); padding:9px 12px; border-radius:10px; font-size:14.5px; margin-top:4px;" class="jp">
+            ${formatRuby(item.trans_q.jp)}
+            <button class="mini-btn" style="margin-left:8px;" onclick="speakJP('${item.trans_q.jp.replace(/'/g,"\\'")}')">🔊</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+window.pickOpt = (id, oi) => {
+  const cur = starAnswers[id];
+  const empty = cur.indexOf(null);
+  if (empty !== -1) { cur[empty] = oi; renderPractice(); }
+};
+window.clearSlot = (id, pos) => {
+  starAnswers[id][pos] = null; renderPractice();
+};
+window.resetStar = id => {
+  starAnswers[id] = [null, null, null, null]; renderPractice();
+};
+window.checkStar = id => {
+  const item = GRAMMAR_DATA.find(x => x.id === id);
+  const sq = item.star_q;
+  const cur = starAnswers[id];
+  const fb = document.getElementById(`starFb_${id}`);
+  if (cur.includes(null)) { fb.innerHTML = `<span style="color:var(--amber); font-weight:700;">⚠️ Hãy điền đủ cả 4 ô trước khi kiểm tra nhé!</span>`; return; }
+  const ok = cur.every((v, i) => v === sq.order[i]);
+  const starOptNum = sq.order[sq.star_idx] + 1;
+  const starWord = sq.opts[sq.order[sq.star_idx]];
+  if (ok) {
+    fb.innerHTML = `<span style="color:var(--green); font-weight:700;">✅ Chính xác 100%! Vị trí ★ là đáp án ${starOptNum} (${starWord}).</span><br><span style="color:var(--text-muted);">🇻🇳 ${sq.trans}</span>`;
+  } else {
+    fb.innerHTML = `<span style="color:var(--red); font-weight:700;">❌ Chưa đúng thứ tự.</span> Thử bấm vào các ô để sắp xếp lại hoặc bấm "Xem lời giải".`;
+  }
+};
+window.revealStar = id => {
+  const item = GRAMMAR_DATA.find(x => x.id === id);
+  const sq = item.star_q;
+  starAnswers[id] = [...sq.order];
+  renderPractice();
+  const starOptNum = sq.order[sq.star_idx] + 1;
+  const starWord = sq.opts[sq.order[sq.star_idx]];
+  document.getElementById(`starFb_${id}`).innerHTML = `<span style="color:var(--primary); font-weight:700;">💡 Thứ tự đúng: ${sq.order.map(x => x + 1).join(" → ")} • Đáp án ★: ${starOptNum} (${starWord})</span><br><span style="color:var(--text-muted);">🇻🇳 ${sq.trans}</span>`;
+};
+
+// Quiz
+let quizMode = "meaning", quizQs = [], qIdx = 0, qScore = 0;
+document.querySelectorAll("#quizModePills .chip").forEach(b => {
+  b.onclick = () => {
+    quizMode = b.dataset.qmode;
+    document.querySelectorAll("#quizModePills .chip").forEach(c => c.classList.remove("active"));
+    b.classList.add("active");
+  };
+});
+function startQuiz() {
+  const pool = [...GRAMMAR_DATA].sort(() => Math.random() - 0.5);
+  quizQs = pool.map(item => {
+    const others = GRAMMAR_DATA.filter(x => x.id !== item.id).sort(() => Math.random() - 0.5).slice(0, 3);
+    if (quizMode === "meaning") {
+      return { item, prompt: `Mẫu ngữ pháp <strong class="jp" style="font-size:26px; color:var(--primary);">${item.g}</strong> có nghĩa là gì?`, ans: item.vi, opts: [item.vi, ...others.map(o => o.vi)].sort(() => Math.random() - 0.5) };
+    } else if (quizMode === "grammar") {
+      return { item, prompt: `Mẫu ngữ pháp nào mang nghĩa <strong>"${item.vi}"</strong>?`, ans: item.g, opts: [item.g, ...others.map(o => o.g)].sort(() => Math.random() - 0.5) };
+    } else {
+      const c0 = item.conn.split("\n")[0];
+      return { item, prompt: `Cách kết nối (接続) của <strong class="jp" style="font-size:24px; color:var(--primary);">${item.g}</strong> là gì?`, ans: c0, opts: [c0, ...others.map(o => o.conn.split("\n")[0])].sort(() => Math.random() - 0.5) };
+    }
+  });
+  qIdx = 0; qScore = 0;
+  document.getElementById("quizSetupBox").style.display = "none";
+  document.getElementById("quizResultBox").style.display = "none";
+  document.getElementById("quizPlayBox").style.display = "block";
+  renderQuizQ();
+}
+function renderQuizQ() {
+  const q = quizQs[qIdx];
+  document.getElementById("quizProgressLabel").textContent = `Câu ${qIdx + 1} / ${quizQs.length}`;
+  document.getElementById("quizScoreLabel").textContent = `Điểm: ${qScore}`;
+  document.getElementById("quizQuestionArea").innerHTML = q.prompt;
+  document.getElementById("quizFeedback").innerHTML = "";
+  document.getElementById("nextQuizBtn").style.display = "none";
+  const area = document.getElementById("quizOptionsArea");
+  area.innerHTML = q.opts.map(o => `<button class="q-opt jp">${o}</button>`).join("");
+  area.querySelectorAll(".q-opt").forEach(btn => {
+    btn.onclick = () => {
+      area.querySelectorAll(".q-opt").forEach(b => { b.disabled = true; if (b.textContent === q.ans) b.classList.add("correct"); });
+      if (btn.textContent === q.ans) {
+        qScore++;
+        document.getElementById("quizFeedback").innerHTML = `<span style="color:var(--green); font-weight:700;">✅ Chính xác!</span> ${q.item.g} = ${q.item.vi}`;
+      } else {
+        btn.classList.add("wrong");
+        document.getElementById("quizFeedback").innerHTML = `<span style="color:var(--red); font-weight:700;">❌ Chưa đúng.</span> Đáp án: <strong>${q.ans}</strong>`;
+      }
+      document.getElementById("quizScoreLabel").textContent = `Điểm: ${qScore}`;
+      document.getElementById("nextQuizBtn").style.display = "block";
+    };
+  });
+}
+document.getElementById("startQuizBtn").onclick = startQuiz;
+document.getElementById("nextQuizBtn").onclick = () => {
+  qIdx++;
+  if (qIdx < quizQs.length) renderQuizQ();
+  else {
+    document.getElementById("quizPlayBox").style.display = "none";
+    const r = document.getElementById("quizResultBox");
+    r.style.display = "block";
+    r.innerHTML = `<h2 style="font-size:20px; font-weight:800; margin-bottom:8px;">🎉 Hoàn thành!</h2><p style="margin-bottom:14px;">Bạn đúng <strong>${qScore} / ${quizQs.length}</strong> câu (${Math.round(qScore/quizQs.length*100)}%).</p><button class="primary-btn" onclick="startQuiz()">Làm lại</button> <button class="icon-btn" onclick="document.getElementById('quizResultBox').style.display='none'; document.getElementById('quizSetupBox').style.display='block';">Đổi chế độ</button>`;
+  }
+};
+
+function renderAll() {
+  document.body.classList.toggle("dark", !!state.dark);
+  document.body.classList.toggle("hide-furi", !state.furigana);
+  document.getElementById("toggleFuriBtn").classList.toggle("on", !!state.furigana);
+  const rb = document.getElementById("toggleReverseBtn");
+  rb.classList.toggle("on", !!state.reverse);
+  rb.textContent = state.reverse ? "Đảo mặt: Việt → Nhật" : "Đảo mặt: Nhật → Việt";
+  const done = GRAMMAR_DATA.filter(x => getStatus(x.id) === "mastered").length;
+  document.getElementById("masteredPill").textContent = `${done}/${GRAMMAR_DATA.length}`;
+  renderFlashcard();
+  renderSummary();
+}
+
+function switchTab(t) {
+  document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${t}`));
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+document.querySelectorAll(".nav-tab").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+document.getElementById("themeToggle").onclick = () => { state.dark = !state.dark; saveState(false); renderAll(); };
+document.getElementById("toggleFuriBtn").onclick = () => { state.furigana = !state.furigana; saveState(false); renderAll(); };
+document.getElementById("toggleReverseBtn").onclick = () => { state.reverse = !state.reverse; saveState(false); renderAll(); };
+document.getElementById("shuffleBtn").onclick = () => { deck.sort(() => Math.random() - 0.5); idx = 0; flipped = false; renderFlashcard(); showToast("Đã xáo trộn!"); };
+document.querySelectorAll("#statusFilterPills .chip").forEach(b => b.onclick = () => {
+  state.status = b.dataset.st;
+  document.querySelectorAll("#statusFilterPills .chip").forEach(c => c.classList.remove("active"));
+  b.classList.add("active");
+  rebuildDeck();
+});
+
+function flip() { if (!deck.length) return; flipped = !flipped; renderFlashcard(); }
+function step(d) { if (!deck.length) return; idx = (idx + d + deck.length) % deck.length; flipped = false; renderFlashcard(); }
+
+document.getElementById("cardScene").onclick = e => { if (!e.target.closest("button, textarea")) flip(); };
+document.getElementById("flipBackBtn").onclick = e => { e.stopPropagation(); flip(); };
+document.getElementById("prevCardBtn").onclick = () => step(-1);
+document.getElementById("nextCardBtn").onclick = () => step(1);
+["frontAudioBtn", "backAudioBtn"].forEach(id => document.getElementById(id).onclick = e => { e.stopPropagation(); if (deck[idx]) speakJP(deck[idx].ex[0][0]); });
+["frontStarBtn", "backStarBtn"].forEach(id => document.getElementById(id).onclick = e => {
+  e.stopPropagation(); if (!deck[idx]) return;
+  const idNum = deck[idx].id; state.stars[idNum] = !state.stars[idNum]; saveState(true); renderFlashcard();
+  showToast(state.stars[idNum] ? "Đã gắn sao ★" : "Đã bỏ sao");
+});
+document.querySelectorAll(".rate-btn").forEach(b => b.onclick = () => {
+  if (!deck[idx]) return;
+  const item = deck[idx]; const r = b.dataset.rate;
+  state.progress[item.id] = r;
+  state.srs[item.id] = { due: todayKey(r === "mastered" ? 3 : r === "review" ? 1 : 0) };
+  saveState(true);
+  showToast(r === "mastered" ? `Đã thuộc ${item.g}!` : r === "review" ? `Hẹn ôn lại ${item.g} ngày mai` : `Đặt lại ${item.g}`, r === "mastered" ? "ok" : "");
+  step(1); renderAll();
+});
+
+// Swipe support
+let sx = 0, sy = 0;
+document.getElementById("cardScene").addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+document.getElementById("cardScene").addEventListener("touchend", e => {
+  if (e.target.closest("button, textarea")) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+}, { passive: true });
+
+document.addEventListener("keydown", e => {
+  if (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA") return;
+  if (!document.getElementById("tab-flashcard").classList.contains("active")) return;
+  if (e.code === "Space") { e.preventDefault(); flip(); }
+  else if (e.code === "ArrowRight") step(1);
+  else if (e.code === "ArrowLeft") step(-1);
+  else if (e.key === "1") document.querySelector('.rate-btn[data-rate="new"]').click();
+  else if (e.key === "2") document.querySelector('.rate-btn[data-rate="review"]').click();
+  else if (e.key === "3") document.querySelector('.rate-btn[data-rate="mastered"]').click();
+});
+
+rebuildDeck();
+renderPractice();
+initFirebase();
+</script>
+</body>
+</html>

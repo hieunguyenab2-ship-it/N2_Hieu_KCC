@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0284c7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="N2 Đọc Hiểu B4">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Ctext x='64' y='78' text-anchor='middle' fill='white' font-family='sans-serif' font-size='48' font-weight='900'%3E読解%3C/text%3E%3C/svg%3E">
+<title>Bài 1: Đọc hiểu N2 — Dạng bài so sánh (8 bài)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-2: #eef2f9;
+    --border: #dce3f0;
+    --text: #161e2e;
+    --text-muted: #5b6782;
+    --primary: #0284c7;
+    --primary-soft: #f0f9ff;
+    --primary-hover: #0369a1;
+    --accent: #2563eb;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --hl-bg: #fef08a;
+    --hl-text: #713f12;
+    --shadow: 0 10px 30px -10px rgba(22, 30, 46, 0.12);
+    --radius: 16px;
+  }
+  body.dark {
+    --bg: #0b101b;
+    --surface: #131b2e;
+    --surface-2: #1b253d;
+    --border: #273452;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --primary: #38bdf8;
+    --primary-soft: rgba(56, 189, 248, 0.16);
+    --primary-hover: #7dd3fc;
+    --accent: #60a5fa;
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.15);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.15);
+    --red: #f87171;
+    --red-soft: rgba(248, 113, 113, 0.15);
+    --hl-bg: rgba(250, 204, 21, 0.28);
+    --hl-text: #fef08a;
+    --shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.55);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { overflow-x: hidden; }
+  body { font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; transition: background 0.2s, color 0.2s; }
+  .jp { font-family: 'Noto Sans JP', sans-serif; }
+  ruby rt { font-size: 0.54em; color: var(--primary); font-weight: 600; }
+  body.hide-furi ruby rt { display: none; }
+
+  #toastContainer { position: fixed; bottom: 20px; right: 20px; z-index: 95; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  .toast-msg { background: #161e2e; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.22); animation: fadeInUp 0.2s ease; }
+  .toast-msg.ok { background: var(--green); }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
+  .header-inner { max-width: 1220px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-badge { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; font-weight: 800; font-size: 12px; padding: 6px 9px; border-radius: 10px; white-space: nowrap; }
+  .brand h1 { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand span { font-size: 11.5px; color: var(--text-muted); display: block; }
+  .header-actions { display: flex; align-items: center; gap: 6px; }
+  .stat-pill { font-size: 12px; font-weight: 700; background: var(--green-soft); color: var(--green); padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+  .cloud-btn { border: 1px solid var(--border); background: var(--primary-soft); color: var(--primary); border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .cloud-btn.synced { background: var(--green-soft); color: var(--green); border-color: rgba(5,150,105,0.28); }
+  .icon-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; padding: 7px 11px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* Passage Strip */
+  .strip-wrap { background: var(--surface); border-bottom: 1px solid var(--border); }
+  .strip-inner { max-width: 1220px; margin: 0 auto; padding: 9px 16px; display: flex; flex-direction: column; gap: 7px; }
+  .passage-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .passage-scroll::-webkit-scrollbar { display: none; }
+  .p-tab { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 11px; padding: 6px 12px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .p-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .p-tab.done { border-color: var(--green); }
+
+  /* Strategy Bar */
+  .tip-banner { max-width: 1220px; margin: 12px auto 0; padding: 0 16px; }
+  .tip-box { background: var(--amber-soft); border: 1px solid rgba(217,119,6,0.28); border-radius: 14px; padding: 10px 14px; font-size: 13px; line-height: 1.55; }
+  .sig-chip { display: inline-block; background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 1px 7px; margin: 2px 3px; font-weight: 700; color: var(--primary); font-size: 12.5px; }
+
+  /* Split-View Workspace */
+  main { max-width: 1220px; margin: 0 auto; padding: 14px 16px 56px; }
+  .split-grid { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 16px; align-items: start; }
+  .pane-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); padding: 20px; }
+  .reading-pane { position: sticky; top: 68px; max-height: calc(100vh - 86px); overflow-y: auto; }
+
+  .pane-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+  .topic-tag { font-size: 11.5px; font-weight: 700; background: var(--primary-soft); color: var(--primary); padding: 4px 10px; border-radius: 8px; }
+  .chip { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+  .chip.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .mini-btn { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 9px; padding: 5px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .mini-btn.starred { color: #f59e0b; border-color: #f59e0b; background: var(--amber-soft); }
+
+  .passage-body { font-size: var(--jp-size, 17.5px); line-height: 2.15; color: var(--text); }
+  .passage-body p { text-indent: 1em; margin-bottom: 14px; }
+  .ev-highlight { background: var(--hl-bg); color: var(--hl-text); border-radius: 6px; padding: 2px 4px; transition: background 0.3s; }
+
+  /* Question & Options */
+  .q-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .timer-pill { font-size: 12.5px; font-weight: 800; background: var(--surface-2); color: var(--text); padding: 5px 11px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+  .timer-pill.over { background: var(--red-soft); color: var(--red); }
+  .q-stem { font-size: 16.5px; font-weight: 800; line-height: 1.65; margin-bottom: 14px; padding: 12px 14px; background: var(--surface-2); border-radius: 12px; border-left: 4px solid var(--primary); }
+
+  .opt-list { display: flex; flex-direction: column; gap: 9px; }
+  .opt-btn { width: 100%; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); border-radius: 14px; padding: 12px 14px; font-size: 15px; font-weight: 600; line-height: 1.65; text-align: left; cursor: pointer; font-family: inherit; display: flex; align-items: flex-start; gap: 10px; transition: 0.15s; }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+  .opt-num { flex-shrink: 0; width: 26px; height: 26px; border-radius: 8px; background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; margin-top: 2px; }
+  .opt-btn.correct { background: var(--green-soft); border-color: var(--green); }
+  .opt-btn.correct .opt-num { background: var(--green); color: #fff; }
+  .opt-btn.wrong { background: var(--red-soft); border-color: var(--red); }
+  .opt-btn.wrong .opt-num { background: var(--red); color: #fff; }
+
+  /* Post-answer Analysis Tabs */
+  .analysis-box { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 14px; display: none; flex-direction: column; gap: 12px; }
+  .analysis-box.open { display: flex; }
+  .sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sub-tab { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 9px; padding: 6px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .sub-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .explain-item { font-size: 13.5px; line-height: 1.6; padding: 8px 11px; border-radius: 10px; background: var(--surface-2); }
+  .trans-box { font-size: 14px; line-height: 1.75; background: var(--surface-2); padding: 12px 14px; border-radius: 12px; white-space: pre-line; }
+  .vocab-grid { display: grid; grid-template-columns: 1fr; gap: 7px; }
+  .vocab-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface-2); padding: 8px 11px; border-radius: 10px; font-size: 13.5px; }
+
+  .memo-box { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .memo-input { width: 100%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 13px; resize: vertical; min-height: 44px; }
+
+  .nav-footer { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
+  .primary-btn { background: var(--primary); color: #fff; border: none; border-radius: 11px; padding: 10px 16px; min-height: 42px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .primary-btn:hover { background: var(--primary-hover); }
+
+  /* Cloud Modal */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(11, 16, 27, 0.62); backdrop-filter: blur(4px); z-index: 70; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-backdrop.open { display: flex; }
+  .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; width: 100%; max-width: 440px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  input[type="email"], input[type="password"] { width: 100%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 11px; padding: 10px 12px; font-family: inherit; font-size: 14px; }
+  .google-btn { width: 100%; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 11px; padding: 11px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+
+  @media (max-width: 860px) {
+    .split-grid { grid-template-columns: 1fr; }
+    .reading-pane { position: static; max-height: none; }
+    .brand span, .brand-badge { display: none; }
+    .passage-body { font-size: var(--jp-size, 16.5px); line-height: 2; }
+  }
+</style>
+</head>
+<body>
+
+<div id="toastContainer"></div>
+
+<div class="modal-backdrop" id="cloudModal">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="font-size:17px; font-weight:800;">☁️ Đồng bộ Cloud (hocn2cunghieu)</h3>
+      <button class="icon-btn" id="closeCloudModalBtn">✕</button>
+    </div>
+    <div id="cloudLoggedInView" style="display:none; flex-direction:column; gap:10px;">
+      <div style="background:var(--green-soft); padding:12px; border-radius:12px;">
+        <div style="font-size:12px; font-weight:700; color:var(--green);">● ĐANG ĐỒNG BỘ TỰ ĐỘNG</div>
+        <div style="font-size:15px; font-weight:800; margin-top:2px;" id="cloudUserEmail"></div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="primary-btn" id="forceSyncBtn" style="flex:1;">🔄 Đồng bộ ngay</button>
+        <button class="icon-btn" id="logoutBtn" style="color:var(--red);">Đăng xuất</button>
+      </div>
+    </div>
+    <div id="cloudAuthFormView" style="display:none; flex-direction:column; gap:10px;">
+      <input type="email" id="authEmailInput" placeholder="Email của bạn...">
+      <input type="password" id="authPassInput" placeholder="Mật khẩu...">
+      <div style="display:flex; gap:8px;">
+        <button class="primary-btn" id="loginEmailBtn" style="flex:1;">Đăng nhập</button>
+        <button class="icon-btn" id="signupEmailBtn">Đăng ký</button>
+      </div>
+      <button class="google-btn" id="googleSignInBtn">🔐 Đăng nhập bằng Google</button>
+      <div id="authErrorMsg" style="display:none; font-size:12px; color:var(--red); background:var(--red-soft); padding:8px; border-radius:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-badge">ĐỌC HIỂU N2</div>
+      <div>
+        <h1>Bài 4: Đọc hiểu N2 — Câu nghi vấn nêu vấn đề（疑問文による問題提起）</h1>
+        <span>Trọn bộ 5 bài đọc hiểu chuẩn JLPT N2</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="stat-pill" id="donePill">0/5 đúng</span>
+      <button class="cloud-btn" id="cloudStatusBtn">☁️ Đăng nhập</button>
+      <button class="icon-btn" id="themeToggle">🌓</button>
+    </div>
+  </div>
+</header>
+
+<div class="strip-wrap">
+  <div class="strip-inner">
+    <div class="passage-scroll" id="passageStrip"></div>
+  </div>
+</div>
+
+<div class="tip-banner">
+  <div class="tip-box"><strong>🎯 Chiến thuật Bài 4 — Câu nghi vấn nêu vấn đề:</strong> Khi tác giả đặt câu hỏi giữa bài như <span class="sig-chip jp">では〜何を怒ればいいのか</span>, <span class="sig-chip jp">果たして〜でしょうか</span>, <span class="sig-chip jp">本当にそうなのだろうか</span>, <span class="sig-chip jp">〜場合はどうだろうか</span>, <strong>câu trả lời nằm ngay phía sau câu hỏi đó</strong> chính là luận điểm trọng tâm!</div>
+</div>
+
+<main>
+  <div class="split-grid">
+    <!-- LEFT: READING PASSAGE -->
+    <div class="pane-card reading-pane">
+      <div class="pane-toolbar">
+        <div>
+          <span class="topic-tag" id="pMetaTag"></span>
+          <div style="font-size:14px; font-weight:800; margin-top:4px;" id="pTitleText"></div>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button class="chip on" id="toggleFuriBtn">Furigana</button>
+          <button class="chip" id="fontDownBtn">A-</button>
+          <button class="chip" id="fontUpBtn">A+</button>
+          <button class="mini-btn" id="speakPassageBtn">🔊 Nghe bài</button>
+          <button class="mini-btn" id="starPassageBtn">☆</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:10px; font-size:12px; color:var(--text-muted);" id="signalWordsRow"></div>
+      <div class="passage-body jp" id="passageBody"></div>
+    </div>
+
+    <!-- RIGHT: QUESTION & ANALYSIS -->
+    <div class="pane-card">
+      <div class="q-header">
+        <span style="font-size:13px; font-weight:800; color:var(--primary);" id="qNumberLabel">Bài 1 / 5</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span class="timer-pill" id="timerPill">⏱️ 00:00 / 02:00</span>
+          <button class="mini-btn" id="resetCurrentBtn" title="Làm lại câu này">↺</button>
+        </div>
+      </div>
+
+      <div class="q-stem jp" id="questionStem"></div>
+      <div class="opt-list" id="optionsList"></div>
+
+      <div class="analysis-box" id="analysisBox">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <span id="resultBanner" style="font-size:14.5px; font-weight:800;"></span>
+          <button class="chip on" id="toggleHighlightBtn">🔦 Tô sáng dẫn chứng</button>
+        </div>
+
+        <div class="sub-tabs" id="analysisSubTabs">
+          <button class="sub-tab active" data-sub="explain">💡 Giải thích đáp án</button>
+          <button class="sub-tab" data-sub="trans">🇻🇳 Dịch toàn bài</button>
+          <button class="sub-tab" data-sub="vocab">📚 Từ vựng mới</button>
+        </div>
+
+        <div id="subPanelExplain" style="display:flex; flex-direction:column; gap:7px;"></div>
+        <div id="subPanelTrans" class="trans-box" style="display:none;"></div>
+        <div id="subPanelVocab" class="vocab-grid" style="display:none;"></div>
+
+        <div class="memo-box">
+          <div style="font-size:11.5px; font-weight:700; color:var(--text-muted); display:flex; justify-content:space-between;">
+            <span>📝 Ghi chú từ vựng / cấu trúc rút ra (tự lưu Cloud)</span>
+            <span id="memoSavedHint" style="color:var(--green); opacity:0;">✓ Đã lưu</span>
+          </div>
+          <textarea class="memo-input" id="personalMemoInput" rows="2" placeholder="Ghi thêm từ vựng mới hoặc mẹo làm bài của riêng bạn..."></textarea>
+        </div>
+      </div>
+
+      <div class="nav-footer">
+        <button class="icon-btn" id="prevBtn" style="flex:1; min-height:44px;">← Bài trước</button>
+        <button class="primary-btn" id="nextBtn" style="flex:1.4;">Bài tiếp theo →</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const DEFAULT_FIREBASE_CONFIG = {
+  "apiKey": "AIzaSyDGnhP8MgcVryi0gZ5jA3szHAwvqgWakQg",
+  "authDomain": "hocn2cunghieu.firebaseapp.com",
+  "projectId": "hocn2cunghieu",
+  "storageBucket": "hocn2cunghieu.firebasestorage.app",
+  "messagingSenderId": "235474221594",
+  "appId": "1:235474221594:web:79b669cb908c9e0a482fa3",
+  "measurementId": "G-DS7KH2D0DT"
+};
+const READING_DATA = [{"id": 18, "b": 4, "part": "Bài 4 • Ví dụ 1 (問題7)", "title": "リーダーの怒り方（Cách nổi giận của người lãnh đạo）", "targetSec": 135, "signals": ["では〜何を怒ればいいのか", "いちばん最悪なのは", "とはいえ", "本気で怒るべきは〜ときだ"], "paras": ["リーダーたるもの、必要{ひつよう}であればメンバーを怒{おこ}ることからも逃{に}げてはならない。締{し}めるところを締{し}めてこそチームの結束{けっそく}も強{つよ}まるものだ。ではリーダーは、メンバーの何{なに}を怒{おこ}ればいいのか。いちばん最悪{さいあく}なのは、相手{あいて}の人格{じんかく}を否定{ひてい}する怒{おこ}り方{かた}だ。「だからお前{まえ}はダメなんだ！」などと怒鳴{どな}っても、ことは何{なに}ひとつ進展{しんてん}しない。怒{おこ}るのはあくまでも、仕事{しごと}への取{と}り組{く}みについてであるべきだ。", "とはいえ仕事{しごと}のミス自体{じたい}を「何{なに}をしているんだ！」とただ叱咤{しった}するのもいただけない。リーダーならばメンバーのミスについては、なぜミスが起{お}きたのかをまず分析{ぶんせき}したい。", "リーダーが本気{ほんき}で怒{おこ}るべきは、メンバーの仕事{しごと}に対{たい}する「意識{いしき}」や「姿勢{しせい}」に甘{あま}さが見{み}えたときだ。たとえば、ある人{ひと}が同{おな}じミスを何度{なんど}も繰{く}り返{かえ}したときや、周{まわ}りに協力{きょうりょく}を仰{あお}がねばならないのに本人{ほんにん}が消極的{しょうきょくてき}なとき。口{くち}だけで行動{こうどう}がともなっていないときや下{した}を育{そだ}てる立場{たちば}にいながら、後輩{こうはい}の力不足{ちからぶそく}を嘆{なげ}いているだけのとき。", "もちろん怒{おこ}れば自分自身{じぶんじしん}も気分{きぶん}はよくないし、相手{あいて}もいったんは完全{かんぜん}にしょげてしまう。だが、あなたが手{て}を抜{ぬ}かずに本気{ほんき}で怒{おこ}れば、相手{あいて}もあなたの想{おも}いを汲{く}み取{と}って必{かなら}ず奮起{ふんき}してもくれる。"], "evidence": "リーダーが本気{ほんき}で怒{おこ}るべきは、メンバーの仕事{しごと}に対{たい}する「意識{いしき}」や「姿勢{しせい}」に甘{あま}さが見{み}えたときだ。", "question": "この文章{ぶんしょう}で筆者{ひっしゃ}が最{もっと}も言{い}いたいことは何{なに}か。", "options": ["リーダーはメンバーの取{と}り組{く}んでいる仕事{しごと}におけるミスだけを取{と}り上{あ}げて怒{おこ}るべきだ", "リーダーはメンバーの仕事{しごと}に対{たい}する取{と}り組{く}みに真剣{しんけん}さが足{た}りないことを怒{おこ}るべきだ", "リーダーはメンバーの、消極的{しょうきょくてき}とか、そそっかしい等{など}の性格{せいかく}について怒{おこ}るべきだ", "リーダーは、メンバーが怒{おこ}られた後{あと}がっかりして立{た}ち直{なお}れなくなることを怒{おこ}るべきだ"], "ans": 1, "trans": "Đã là người lãnh đạo, nếu cần thiết thì không được trốn tránh việc trách mắng thành viên. Có siết chặt những chỗ cần siết thì sự đoàn kết của nhóm mới mạnh lên. Vậy người lãnh đạo nên mắng thành viên về điều gì? Tệ hại nhất là cách mắng phủ nhận nhân cách đối phương. Dù có quát 'Bởi thế nên cậu mới vô dụng!' thì sự việc cũng chẳng tiến triển chút nào. Việc trách mắng suy cho cùng phải nhắm vào thái độ làm việc.\nTuy nhiên, việc chỉ quát mắng 'Cậu đang làm cái gì thế!' trước bản thân lỗi sai trong công việc cũng không hay. Đã là lãnh đạo thì với lỗi sai của thành viên, trước tiên phải phân tích tại sao lỗi đó xảy ra.\nĐiều người lãnh đạo thực sự nên nghiêm khắc trách mắng là khi thấy sự hời hợt, thiếu nghiêm túc trong 'ý thức' và 'thái độ' đối với công việc của thành viên. Ví dụ như khi một người lặp lại cùng một lỗi nhiều lần, hay khi đáng lẽ phải nhờ mọi người hỗ trợ nhưng bản thân lại thụ động; khi chỉ nói miệng mà không đi đôi với hành động, hoặc ở vị trí đào tạo cấp dưới mà chỉ biết than phiền năng lực yếu kém của đàn em.\nTất nhiên mắng người khác thì bản thân cũng chẳng vui vẻ gì, đối phương cũng tạm thời suy sụp. Nhưng nếu bạn nghiêm túc trách mắng không qua loa, đối phương cũng sẽ thấu hiểu tấm lòng của bạn và nhất định sẽ vực dậy phấn đấu.", "explain": ["❌ SAI (Ngược ý): Đoạn 2 nói rõ không nên chỉ quát mắng bản thân lỗi sai (ミス自体をただ叱咤するのもいただけない).", "✅ ĐÚNG: Trả lời trực tiếp câu hỏi 「何を怒ればいいのか」: Phải trách mắng sự thiếu nghiêm túc/hời hợt trong ý thức và thái độ làm việc (意識や姿勢に甘さが見えたとき).", "❌ SAI (Ngược ý): Phủ nhận nhân cách/tính cách là cách mắng tệ nhất.", "❌ SAI: Hiểu sai câu cuối — đối phương suy sụp một chút nhưng sau đó sẽ vực dậy phấn đấu (必ず奮起してくれる)."], "vocab": [["結束が強まる", "けっそくがつよまる", "Sự đoàn kết trở nên bền chặt"], ["人格を否定する", "じんかくをひていする", "Phủ nhận nhân cách"], ["叱咤する", "しったする", "Quát mắng, khiển trách"], ["協力を仰ぐ", "きょうりょくをあおぐ", "Nhờ cậy sự hợp tác"], ["奮起する", "ふんきする", "Phấn chấn, vực dậy tinh thần"]]}, {"id": 19, "b": 4, "part": "Bài 4 • Luyện tập 1 (問題13)", "title": "身の丈に合った生活と幸福（Cuộc sống vừa sức và hạnh phúc）", "targetSec": 120, "signals": ["果たして〜でしょうか", "ほんのつい最近まで", "かつての〜というのではありません", "ただ〜気がするのです"], "paras": ["今{いま}の日本人{にほんじん}の欲望{よくぼう}は留{とど}まるところを知{し}りません。常{つね}に新{あたら}しい物{もの}を欲{ほ}しがる。美味{おい}しい物{もの}ばかりに目移{めうつ}りする。身{み}の丈{たけ}以上{いじょう}の生活{せいかつ}を求{もと}め続{つづ}けている。そして子供{こども}には過度{かど}の期待{きたい}をかけ、能力以上{のうりょくいじょう}の成果{せいか}を望{のぞ}む。果{は}たしてそこに本当{ほんとう}の幸福{こうふく}があるのでしょうか。", "ほんのつい最近{さいきん}まで、日本人{にほんじん}は身{み}の丈{たけ}に合{あ}った慎{つつ}ましい生活{せいかつ}を送{おく}っていました。少{すく}なくとも私{わたし}が幼少{ようしょう}の頃{ころ}はそうでした。背伸{せの}びをすることなく、不満{ふまん}を口{くち}にすることなく、慎{つつ}ましい暮{く}らしの幸{しあわ}せを感{かん}じていました。", "かつてのような貧{まず}しい暮{く}らしが良{よ}いというのではありません。ただ、身{み}の丈{たけ}に合{あ}わない生活{せいかつ}には、きっと大{おお}きな落{お}とし穴{あな}がある。そんな気{き}がするのです。"], "evidence": "果{は}たしてそこに本当{ほんとう}の幸福{こうふく}があるのでしょうか。…ただ、身{み}の丈{たけ}に合{あ}わない生活{せいかつ}には、きっと大{おお}きな落{お}とし穴{あな}がある。そんな気{き}がするのです。", "question": "この文章{ぶんしょう}で筆者{ひっしゃ}が最{もっと}も言{い}いたいことは何{なに}か。", "options": ["昔{むかし}は貧{まず}しかったが、今{いま}は欲{ほ}しい物{もの}が何{なん}でも手{て}に入{はい}り、現代{げんだい}の日本人{にほんじん}は幸福{こうふく}である", "少{すこ}し前{まえ}まで日本人{にほんじん}は貧{まず}しい暮{く}らしをしていて、あまり幸福{こうふく}とは言{い}えなかった", "今{いま}の日本人{にほんじん}は背伸{せの}びして良{よ}い生活{せいかつ}を求{もと}めているが、それでは幸福{こうふく}になれないだろう", "筆者{ひっしゃ}が子供{こども}の頃{ころ}は、自分{じぶん}の生活{せいかつ}に満足{まんぞく}しながら生活{せいかつ}していて、幸福{こうふく}だった"], "ans": 2, "trans": "Ham muốn của người Nhật hiện nay không biết điểm dừng. Lúc nào cũng thèm muốn đồ mới, hoa mắt trước toàn món ngon vật lạ, không ngừng theo đuổi cuộc sống vượt quá tầm vóc bản thân. Và đặt kỳ vọng thái quá lên con cái, mong đợi thành quả vượt quá năng lực. Liệu ở đó có tồn tại hạnh phúc thực sự hay không?\nCho tới tận gần đây, người Nhật vẫn sống cuộc sống giản dị vừa vặn với khả năng của mình. Ít nhất hồi tôi còn nhỏ là như vậy. Không cố gắng gồng mình quá sức, không thốt ra lời bất mãn, họ cảm nhận được hạnh phúc của nếp sống khiêm nhường.\nKhông phải tôi nói cuộc sống nghèo khó như xưa là tốt. Chỉ là trong cuộc sống không vừa với tầm vóc bản thân, chắc chắn ẩn chứa một cái bẫy lớn. Tôi có cảm giác như vậy.", "explain": ["❌ SAI (Ngược ý): Câu hỏi tu từ 「果たしてそこに本当の幸福があるのでしょうか」 mang nghĩa phủ định (không có hạnh phúc thực sự ở đó).", "❌ SAI (Ngược ý): Đoạn 2 nói thời trước tuy giản dị nhưng con người cảm nhận được hạnh phúc.", "✅ ĐÚNG: Kết hợp ý câu hỏi tu từ đoạn 1 và câu kết đoạn 3: Sống quá tầm với (背伸びする / 身の丈に合わない生活) sẽ rơi vào cạm bẫy và không thể hạnh phúc.", "❌ SAI (Chi tiết phụ): Chỉ nhắc lại hồi ức đoạn 2, chưa phải thông điệp chính toàn bài."], "vocab": [["留まるところを知らない", "とどまるところをしらない", "Không biết điểm dừng, ngày càng tăng"], ["目移りする", "めうつりする", "Hoa mắt, phân tâm muốn hết thứ này tới thứ khác"], ["身の丈に合った", "みのたけにあった", "Vừa tầm vóc, phù hợp với khả năng bản thân"], ["慎ましい", "つつましい", "Giản dị, khiêm nhường"], ["落とし穴", "おとしあな", "Cạm bẫy, rủi ro tiềm ẩn"]]}, {"id": 20, "b": 4, "part": "Bài 4 • Luyện tập 2 (問題14)", "title": "何のために文章を書くのか（Viết văn để làm gì?）", "targetSec": 120, "signals": ["そもそも何のために〜のでしょうか", "と答えます", "〜からです", "同時に〜第一歩にもなり得る"], "paras": ["みなさんは、そもそも何{なん}のために文章{ぶんしょう}を書{か}くのでしょうか。もし、私自身{わたしじしん}が同{おな}じ質問{しつもん}を受{う}けたら、「自分{じぶん}を表現{ひょうげん}し、他者{たしゃ}と関{かか}わりながら生{い}きていくため」と答{こた}えます。学校{がっこう}の教科書{きょうかしょ}や参考書{さんこうしょ}をいくら読{よ}んでも、それだけでは他者{たしゃ}との関{かか}わりは生{う}まれてきません。知識{ちしき}として知{し}ることと他者{たしゃ}と関{かか}わるということは、質的{しつてき}に全{まった}く別次元{べつじげん}のことだからです。知識{ちしき}をいくら積{つ}み重{かさ}ねても、他者{たしゃ}と関{かか}わることは永遠{えいえん}にできないでしょう。", "理解{りかい}し感動{かんどう}したことや一生懸命{いっしょうけんめい}に考{かんが}えたことを、拙{つたな}くてもいいから、試行錯誤{しこうさくご}しながらでもいいから、誰{だれ}かにきちんと「伝{つた}える」練習{れんしゅう}をしてみましょう。それは、きっと社会{しゃかい}に働{はたら}きかけ、他{ほか}の人々{ひとびと}と共{とも}に生{い}きていく練習{れんしゅう}にもなるでしょう。「書{か}く」という行為{こうい}は、静{しず}かに自分{じぶん}の内面{ないめん}を見{み}つめることでありながら、同時{どうじ}に社会{しゃかい}に向{む}けて行動{こうどう}する第一歩{だいいっぽ}にもなり得{う}るのです。"], "evidence": "誰{だれ}かにきちんと「伝{つた}える」練習{れんしゅう}をしてみましょう。…「書{か}く」という行為{こうい}は、静{しず}かに自分{じぶん}の内面{ないめん}を見{み}つめることでありながら、同時{どうじ}に社会{しゃかい}に向{む}けて行動{こうどう}する第一歩{だいいっぽ}にもなり得{う}るのです。", "question": "この文章{ぶんしょう}の内容{ないよう}として最{もっと}も適切{てきせつ}なものはどれか。", "options": ["書{か}くときには「何{なん}のために文章{ぶんしょう}を書{か}くのか」をよく考{かんが}えることが大切{たいせつ}だ", "書{か}くことは、誰{だれ}かにきちんと「伝{つた}え」、社会{しゃかい}に向{む}けて行動{こうどう}することにつながる", "教科書{きょうかしょ}や参考書{さんこうしょ}で勉強{べんきょう}しても、知識{ちしき}が増{ふ}えるだけで、書{か}くことは上手{じょうず}にならない", "書{か}くことによって人{ひと}は成長{せいちょう}し、自分{じぶん}の内面{ないめん}を見{み}つめられるようになる"], "ans": 1, "trans": "Rốt cuộc thì mọi người viết văn để làm gì? Nếu chính bản thân tôi nhận được câu hỏi tương tự, tôi sẽ trả lời là 'Để thể hiện bản thân và sống gắn kết với người khác'. Dù có đọc bao nhiêu sách giáo khoa hay sách tham khảo ở trường thì chỉ chừng đó cũng không tạo ra sự gắn kết với người khác. Bởi biết dưới dạng kiến thức và gắn kết với người khác là hai chuyện thuộc hai chiều kích hoàn toàn khác nhau về chất. Dù có tích lũy bao nhiêu kiến thức đi nữa thì vĩnh viễn cũng không thể gắn kết với tha nhân.\nNhững điều bạn thấu hiểu, xúc động hay suy nghĩ hết mình, dù vụng về cũng được, dù vừa thử vừa sai cũng được, hãy thử luyện tập 'truyền đạt' đàng hoàng tới ai đó. Điều đó chắc chắn sẽ trở thành bài tập tác động tới xã hội và chung sống cùng mọi người. Hành vi 'viết' vừa là lặng lẽ nhìn sâu vào nội tâm bản thân, đồng thời cũng có thể trở thành bước đi đầu tiên hành động hướng ra xã hội.", "explain": ["❌ SAI: Câu hỏi mở đầu chỉ dùng để dẫn dắt vào câu trả lời của tác giả ở ngay câu 2.", "✅ ĐÚNG: Tổng hợp trọn vẹn câu trả lời cho câu hỏi nêu vấn đề và câu kết đoạn 2.", "❌ SAI (Suy diễn): Bài nói đọc sách giáo khoa không tạo ra quan hệ với người khác, chứ không bàn về việc 'viết giỏi lên'.", "❌ SAI (Thiếu ý chính): Nhìn vào nội tâm chỉ là một vế phụ (〜でありながら), vế chính sau 「同時に」 là hành động hướng ra xã hội."], "vocab": [["別次元", "べつじげん", "Chiều kích khác, phạm trù hoàn toàn khác"], ["拙い", "つたない", "Vụng về, non nớt"], ["試行錯誤", "しこうさくご", "Thử và sai, vừa làm vừa rút kinh nghiệm"], ["社会に働きかける", "しゃかいにはたらきかける", "Tác động tới xã hội"], ["内面を見つめる", "ないめんをみつめる", "Nhìn sâu vào nội tâm"]]}, {"id": 21, "b": 4, "part": "Bài 4 • Luyện tập 3 (問題15)", "title": "家族関係と周囲とのつきあい（Quan hệ gia đình và hàng xóm/đồng nghiệp）", "targetSec": 120, "signals": ["本当にそうなのだろうか", "ある全国調査によると", "一方", "減少傾向にあった"], "paras": ["日本{にほん}で生活{せいかつ}している留学生{りゅうがくせい}の多{おお}くが、「日本人{にほんじん}は家族{かぞく}の関係{かんけい}が薄{うす}い」という感想{かんそう}を抱{いだ}くようだ。一人暮{ひとりぐ}らしをしている大学生{だいがくせい}があまり家族{かぞく}と連絡{れんらく}をとらないことや、老人{ろうじん}ホームなどの施設{しせつ}で暮{く}らすお年寄{としよ}りが多{おお}いことなどから、そう感{かん}じるらしい。「経済{けいざい}が発展{はってん}した結果{けっか}、昔{むかし}は強{つよ}かった家族{かぞく}の人間関係{にんげんかんけい}が、だんだん薄{うす}く、冷{つめ}たくなったのだ」という意見{いけん}もよく聞{き}く。本当{ほんとう}にそうなのだろうか。", "ある全国調査{ぜんこくちょうさ}によると、「あなたにとって何{なに}がいちばん大切{たいせつ}ですか」という質問{しつもん}に対{たい}して「家族{かぞく}」と答{こた}えた人{ひと}の割合{わりあい}は、1978年{ねん}が23%、1988年{ねん}が33%、1998年{ねん}が40%、2008年{ねん}が46%だった。家族{かぞく}がいちばん大切{たいせつ}だと言{い}う考{かんが}えの人{ひと}が30年{ねん}で倍{ばい}になったことがわかる。", "一方{いっぽう}、「職場{しょくば}の同僚{どうりょう}とのつきあい」「隣近所{となりきんじょ}の人{ひと}とのつきあい」「親{しん}せき」について、「相談{そうだん}したり助{たす}けあったりできる関係{かんけい}」にあることが望{のぞ}ましいかどうかを聞{き}いたところ、すべての項目{こうもく}において、「望{のぞ}ましい」と答{こた}える人{ひと}の割合{わりあい}は減少傾向{げんしょうけいこう}にあった。"], "evidence": "家族{かぞく}がいちばん大切{たいせつ}だと言{い}う考{かんが}えの人{ひと}が30年{ねん}で倍{ばい}になったことがわかる。一方{いっぽう}、「職場{しょくば}の同僚{どうりょう}とのつきあい」「隣近所{となりきんじょ}の人{ひと}とのつきあい」「親{しん}せき」について…「望{のぞ}ましい」と答{こた}える人{ひと}の割合{わりあい}は減少傾向{げんしょうけいこう}にあった。", "question": "この文章{ぶんしょう}の内容{ないよう}として最{もっと}も適切{てきせつ}なものはどれか。", "options": ["職場{しょくば}や地域{ちいき}、親{しん}せきとのつきあいは薄{うす}れているが、家族関係{かぞくかんけい}を重視{じゅうし}する人{ひと}の割合{わりあい}が高{たか}まっている", "経済発展{けいざいはってん}をしても、家族関係{かぞくかんけい}や、職場{しょくば}や地域{ちいき}、親{しん}せきとの関係{かんけい}の強{つよ}さはあまり変{か}わっていない", "年{とし}とともに、職場{しょくば}や地域{ちいき}、親{しん}せきとの関係{かんけい}は強{つよ}まりつつあるが、家族{かぞく}を大切{たいせつ}に思{おも}う人{ひと}の割合{わりあい}は増{ふ}えていない", "家族関係{かぞくかんけい}だけでなく、職場{しょくば}や地域{ちいき}、親{しん}せき関係{かんけい}を重視{じゅうし}する人{ひと}の割合{わりあい}もすべて低下{ていか}してきている"], "ans": 0, "trans": "Nhiều du học sinh đang sống ở Nhật có vẻ mang cảm nhận rằng 'Người Nhật có quan hệ gia đình lỏng lẻo'. Có lẽ họ cảm thấy vậy từ việc sinh viên đại học sống một mình ít liên lạc với gia đình, hay nhiều người cao tuổi sống trong các cơ sở như viện dưỡng lão. Ta cũng hay nghe ý kiến cho rằng 'Kết quả của phát triển kinh tế là quan hệ gia đình vốn bền chặt ngày xưa đã dần trở nên lỏng lẻo, lạnh nhạt'. Liệu có thật sự như vậy không?\nTheo một cuộc khảo sát toàn quốc, trước câu hỏi 'Đối với bạn điều gì là quan trọng nhất?', tỷ lệ người trả lời 'Gia đình' năm 1978 là 23%, năm 1988 là 33%, năm 1998 là 40%, năm 2008 là 46%. Có thể thấy số người cho rằng gia đình quan trọng nhất đã tăng gấp đôi sau 30 năm.\nTrái lại, khi hỏi về 'giao tiếp với đồng nghiệp nơi làm việc', 'giao tiếp với hàng xóm láng giềng', và 'họ hàng' rằng có mong muốn duy trì 'mối quan hệ có thể bàn bạc, giúp đỡ lẫn nhau' hay không, thì ở tất cả các hạng mục, tỷ lệ người trả lời 'có mong muốn' đều có xu hướng giảm.", "explain": ["✅ ĐÚNG: Phản bác giả định đoạn 1 bằng số liệu: Gia đình tăng từ 23% lên 46%, trong khi quan hệ đồng nghiệp, hàng xóm, họ hàng đều giảm.", "❌ SAI (Ngược số liệu): Cả hai nhóm đều thay đổi rõ rệt theo hai hướng trái ngược.", "❌ SAI (Đảo ngược số liệu): Gia đình tăng chứ không phải không tăng; đồng nghiệp/hàng xóm giảm chứ không phải tăng.", "❌ SAI (Ngược số liệu): Gia đình tăng gấp đôi (23% → 46%), không hề giảm."], "vocab": [["感想を抱く", "かんそうをいだく", "Mang cảm nhận, có suy nghĩ"], ["関係が薄い", "かんけいがうすい", "Quan hệ lỏng lẻo, nhạt nhòa"], ["割合", "わりあい", "Tỷ lệ"], ["隣近所", "となりきんじょ", "Hàng xóm láng giềng"], ["減少傾向", "げんしょうけいこう", "Xu hướng giảm"]]}, {"id": 22, "b": 4, "part": "Bài 4 • Luyện tập 4 (問題16)", "title": "感情表現と対人関係（Bộc lộ cảm xúc và quan hệ giao tiếp）", "targetSec": 120, "signals": ["だが〜場合はどうだろうか", "〜のではないだろうか", "そのため", "〜のである"], "paras": ["目{め}の前{まえ}の相手{あいて}が悲{かな}しんでいるとき、そのとき自分{じぶん}の感情{かんじょう}を思{おも}い出{だ}していただきたい。同情{どうじょう}とか、共感{きょうかん}とか、力{ちから}になってやりたいといった気持{きも}ちが起{お}こるだろう。また、人{ひと}に親切{しんせつ}にしたときや贈{おく}り物{もの}をしたときなど、相手{あいて}がうれしそうな表情{ひょうじょう}やしぐさをして、喜{よろこ}んでいるとわかれば、自分{じぶん}もうれしくなるだろう。このようにして相手{あいて}の感情{かんじょう}がわかり、それに対{たい}して共感{きょうかん}する気持{きも}ちが生{う}まれれば、それは相手{あいて}に対{たい}する好感情{こうかんじょう}につながる。", "だが、喜{よろこ}んでいるのか悲{かな}しんでいるのか、さっぱりわからない人{ひと}の場合{ばあい}はどうだろうか。その人{ひと}にどう接{せっ}していいかわからず、共感{きょうかん}する気持{きも}ちもわかない。なんとなく敬遠{けいえん}したくなるのではないだろうか。", "とくに若{わか}い世代{せだい}は、感情{かんじょう}を表{おもて}にあらわさない人{ひと}に対{たい}して、「わからない人{ひと}」という評価{ひょうか}を下{くだ}し敬遠{けいえん}しがちだ。そのため、人{ひと}と話{はな}すときに自分{じぶん}の感情{かんじょう}をうまくあらわせない少年少女{しょうねんしょうじょ}は、クラスメートたちから仲間{なかま}はずれにされやすく、ときにはいじめられっ子{こ}になったりもする。感情{かんじょう}をうまく表{おもて}にあらわせない人{ひと}は、対人関係{たいじんかんけい}が悪{わる}くなりやすいのである。"], "evidence": "感情{かんじょう}をうまく表{おもて}にあらわせない人{ひと}は、対人関係{たいじんかんけい}が悪{わる}くなりやすいのである。", "question": "この文章{ぶんしょう}で筆者{ひっしゃ}が最{もっと}も言{い}いたいことは何{なに}か。", "options": ["相手{あいて}の感情{かんじょう}がわからない人{ひと}は、仲間{なかま}はずれにされたりいじめられたりする", "自分{じぶん}の感情{かんじょう}を相手{あいて}に対{たい}して上手{じょうず}に出{だ}していけば、良{よ}い人間関係{にんげんかんけい}を作{つく}りやすい", "目{め}の前{まえ}にいる人{ひと}が自分{じぶん}の気持{きも}ちに共感{きょうかん}してくれないと、その人{ひと}との関係{かんけい}が悪{わる}くなる", "感情{かんじょう}を表{おもて}に出{だ}さない人{ひと}より、表{おもて}に出{だ}す人{ひと}のほうが人間関係{にんげんかんけい}で問題{もんだい}が起{お}きやすい"], "ans": 1, "trans": "Khi người trước mặt đang buồn, xin hãy nhớ lại cảm xúc của bản thân lúc đó. Chắc hẳn sẽ nảy sinh sự đồng cảm, sẻ chia hay mong muốn giúp đỡ. Ngoài ra, khi làm điều tốt hay tặng quà cho ai đó, nếu đối phương lộ vẻ mặt hay cử chỉ vui sướng và ta biết họ đang mừng thì bản thân ta cũng vui lây. Khi hiểu được cảm xúc của đối phương và nảy sinh sự đồng cảm như vậy, điều đó sẽ dẫn tới thiện cảm dành cho đối phương.\nThế nhưng, trường hợp một người mà ta chẳng thể hiểu nổi họ đang vui hay đang buồn thì sao? Ta không biết phải cư xử với người đó thế nào, cũng chẳng nảy sinh sự đồng cảm. Chẳng phải tự nhiên ta sẽ muốn giữ khoảng cách hay sao?\nĐặc biệt thế hệ trẻ thường hay đánh giá người không bộc lộ cảm xúc ra ngoài là 'người khó hiểu' và có xu hướng né tránh. Vì thế, những thiếu niên không khéo bộc lộ cảm xúc khi nói chuyện dễ bị bạn cùng lớp cô lập, đôi khi còn trở thành nạn nhân bị bắt nạt. Những người không khéo biểu lộ cảm xúc ra ngoài thường dễ gặp trục trặc trong quan hệ giao tiếp.", "explain": ["❌ BẪY ĐỔI CHỦ THỂ: Không phải 'người không hiểu cảm xúc của người khác' bị cô lập, mà là 'người không bộc lộ cảm xúc của chính mình cho người khác hiểu'.", "✅ ĐÚNG: Diễn đạt theo chiều tích cực của câu kết: Biết bộc lộ cảm xúc khéo léo với đối phương sẽ dễ tạo dựng quan hệ tốt đẹp.", "❌ SAI (Đảo ngược quan hệ): Vấn đề là đối phương không bộc lộ cảm xúc để mình đồng cảm được.", "❌ SAI (Ngược ý): Người không bộc lộ cảm xúc mới dễ gặp vấn đề trong quan hệ."], "vocab": [["共感する", "きょうかんする", "Đồng cảm, cảm thông"], ["好感情につながる", "こうかんじょうにつながる", "Dẫn tới thiện cảm"], ["敬遠する", "けいえんする", "Né tránh, giữ khoảng cách"], ["表にあらわす", "おもてにあらわす", "Bộc lộ ra bên ngoài"], ["仲間はずれ", "なかまはずれ", "Bị cô lập, bị tách khỏi nhóm"]]}];
+const STORAGE_KEY = "n2_dochieu_junbi_v1";
+
+let state = {
+  furigana: true, dark: false, fontSize: 17.5, highlight: true,
+  solved: {}, stars: {}, notes: {}, updatedAt: 0
+};
+try {
+  const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  if (s) state = { ...state, ...s };
+} catch (e) {}
+
+function saveState(sync = true) {
+  state.updatedAt = Date.now();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  if (sync) scheduleCloudSync();
+}
+function showToast(msg, type = "") {
+  const el = document.createElement("div");
+  el.className = `toast-msg ${type}`;
+  el.textContent = msg;
+  document.getElementById("toastContainer").appendChild(el);
+  setTimeout(() => el.remove(), 2200);
+}
+function formatRuby(t) { return String(t || "").replace(/([一-龯々ヶヵ]+)\{([^\{\}]+)\}/g, "<ruby>$1<rt>$2</rt></ruby>"); }
+function stripRuby(t) { return String(t || "").replace(/\{([^\{\}]+)\}/g, ""); }
+
+let isSpeaking = false;
+function toggleSpeak(text) {
+  if (!("speechSynthesis" in window)) return;
+  if (isSpeaking) {
+    window.speechSynthesis.cancel();
+    isSpeaking = false;
+    document.getElementById("speakPassageBtn").textContent = "🔊 Nghe bài";
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(stripRuby(text));
+  u.lang = "ja-JP"; u.rate = 0.92;
+  isSpeaking = true;
+  document.getElementById("speakPassageBtn").textContent = "⏹ Dừng đọc";
+  u.onend = () => { isSpeaking = false; document.getElementById("speakPassageBtn").textContent = "🔊 Nghe bài"; };
+  u.onerror = () => { isSpeaking = false; document.getElementById("speakPassageBtn").textContent = "🔊 Nghe bài"; };
+  window.speechSynthesis.speak(u);
+}
+
+// Firebase Sync (saves under users/{uid}.reading)
+let fbAuth = null, fbDb = null, currentUser = null, syncTimer = null;
+function setCloudBtn(cls, txt) {
+  const b = document.getElementById("cloudStatusBtn");
+  b.classList.remove("synced");
+  if (cls) b.classList.add(cls);
+  b.textContent = txt;
+}
+async function pushCloud(silent = true) {
+  if (!fbDb || !currentUser) return;
+  try {
+    await fbDb.collection("users").doc(currentUser.uid).set({
+      email: currentUser.email || "",
+      reading: { solved: state.solved, stars: state.stars, notes: state.notes, updatedAt: Date.now() }
+    }, { merge: true });
+    setCloudBtn("synced", "☁️ Đã lưu");
+    if (!silent) showToast("Đã đồng bộ Đọc hiểu lên Cloud!", "ok");
+  } catch (e) {}
+}
+function scheduleCloudSync() {
+  if (!fbDb || !currentUser) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => pushCloud(true), 900);
+}
+function initFirebase() {
+  if (typeof firebase === "undefined") return;
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(DEFAULT_FIREBASE_CONFIG);
+    fbAuth = firebase.auth(); fbDb = firebase.firestore();
+    fbAuth.onAuthStateChanged(u => {
+      currentUser = u;
+      updateModal();
+      if (u) {
+        fbDb.collection("users").doc(u.uid).onSnapshot(doc => {
+          if (doc.exists && doc.data().reading) {
+            const r = doc.data().reading;
+            if ((r.updatedAt || 0) > (state.updatedAt || 0)) {
+              state.solved = { ...state.solved, ...(r.solved || {}) };
+              state.stars = { ...state.stars, ...(r.stars || {}) };
+              state.notes = { ...state.notes, ...(r.notes || {}) };
+              state.updatedAt = r.updatedAt;
+              saveState(false); renderAll();
+            }
+          } else pushCloud(true);
+        });
+      }
+    });
+  } catch (e) {}
+}
+function updateModal() {
+  const li = document.getElementById("cloudLoggedInView"), af = document.getElementById("cloudAuthFormView");
+  if (currentUser) {
+    li.style.display = "flex"; af.style.display = "none";
+    document.getElementById("cloudUserEmail").textContent = currentUser.email || "";
+    setCloudBtn("synced", "☁️ Đã lưu");
+  } else {
+    li.style.display = "none"; af.style.display = "flex";
+    setCloudBtn("", "☁️ Đăng nhập");
+  }
+}
+document.getElementById("cloudStatusBtn").onclick = () => { document.getElementById("cloudModal").classList.add("open"); updateModal(); };
+document.getElementById("closeCloudModalBtn").onclick = () => document.getElementById("cloudModal").classList.remove("open");
+document.getElementById("cloudModal").onclick = e => { if (e.target.id === "cloudModal") document.getElementById("cloudModal").classList.remove("open"); };
+document.getElementById("forceSyncBtn").onclick = () => pushCloud(false);
+document.getElementById("logoutBtn").onclick = async () => { await fbAuth.signOut(); showToast("Đã đăng xuất."); };
+document.getElementById("loginEmailBtn").onclick = async () => {
+  try {
+    await fbAuth.signInWithEmailAndPassword(document.getElementById("authEmailInput").value.trim(), document.getElementById("authPassInput").value);
+    document.getElementById("cloudModal").classList.remove("open"); showToast("Đăng nhập thành công!", "ok");
+  } catch (e) { const err = document.getElementById("authErrorMsg"); err.textContent = e.message; err.style.display = "block"; }
+};
+document.getElementById("signupEmailBtn").onclick = async () => {
+  try {
+    await fbAuth.createUserWithEmailAndPassword(document.getElementById("authEmailInput").value.trim(), document.getElementById("authPassInput").value);
+    document.getElementById("cloudModal").classList.remove("open"); showToast("Tạo tài khoản thành công!", "ok");
+  } catch (e) { const err = document.getElementById("authErrorMsg"); err.textContent = e.message; err.style.display = "block"; }
+};
+document.getElementById("googleSignInBtn").onclick = async () => {
+  try {
+    await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    document.getElementById("cloudModal").classList.remove("open"); showToast("Đăng nhập Google thành công!", "ok");
+  } catch (e) { const err = document.getElementById("authErrorMsg"); err.textContent = "Cần chạy trên GitHub Pages/HTTPS để dùng nút Google."; err.style.display = "block"; }
+};
+
+// Reading Engine
+let idx = 0, secElapsed = 0, timerInt = null, activeSub = "explain";
+
+function fmtTime(s) {
+  return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+}
+function startTimer() {
+  clearInterval(timerInt);
+  secElapsed = 0;
+  updateTimerUi();
+  timerInt = setInterval(() => {
+    const item = READING_DATA[idx];
+    if (state.solved[item.id] !== undefined) { clearInterval(timerInt); return; }
+    secElapsed++;
+    updateTimerUi();
+  }, 1000);
+}
+function updateTimerUi() {
+  const item = READING_DATA[idx];
+  const pill = document.getElementById("timerPill");
+  pill.textContent = `⏱️ ${fmtTime(secElapsed)} / ${fmtTime(item.targetSec)}`;
+  pill.classList.toggle("over", secElapsed > item.targetSec);
+}
+
+function renderStrip() {
+  const el = document.getElementById("passageStrip");
+  el.innerHTML = READING_DATA.map((p, i) => {
+    const sol = state.solved[p.id];
+    const mark = sol === undefined ? "" : (sol === p.ans ? " ✅" : " ❌");
+    return `<button class="p-tab ${i === idx ? "active" : ""} ${sol === p.ans ? "done" : ""}" onclick="selectPassage(${i})">Bài ${i + 1}${mark}</button>`;
+  }).join("");
+}
+
+window.selectPassage = (i) => {
+  if (isSpeaking) toggleSpeak("");
+  idx = i;
+  renderAll();
+  startTimer();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+function renderAll() {
+  document.body.classList.toggle("dark", !!state.dark);
+  document.body.classList.toggle("hide-furi", !state.furigana);
+  document.getElementById("toggleFuriBtn").classList.toggle("on", !!state.furigana);
+  document.documentElement.style.setProperty("--jp-size", `${state.fontSize}px`);
+
+  const correctCnt = READING_DATA.filter(p => state.solved[p.id] === p.ans).length;
+  document.getElementById("donePill").textContent = `${correctCnt}/${READING_DATA.length} đúng`;
+
+  renderStrip();
+  const item = READING_DATA[idx];
+  const userChoice = state.solved[item.id];
+  const isAnswered = userChoice !== undefined;
+
+  document.getElementById("pMetaTag").textContent = item.part;
+  document.getElementById("pTitleText").textContent = item.title;
+  document.getElementById("qNumberLabel").textContent = `Bài ${idx + 1} / ${READING_DATA.length} • Mục tiêu ${fmtTime(item.targetSec)}`;
+
+  const starBtn = document.getElementById("starPassageBtn");
+  starBtn.textContent = state.stars[item.id] ? "★" : "☆";
+  starBtn.classList.toggle("starred", !!state.stars[item.id]);
+
+  document.getElementById("signalWordsRow").innerHTML = `Từ khóa nhận diện: ` + item.signals.map(s => `<span class="sig-chip jp">${s}</span>`).join("");
+
+  // Render Passage with optional evidence highlight after answering
+  const evHtml = formatRuby(item.evidence);
+  document.getElementById("passageBody").innerHTML = item.paras.map(p => {
+    let html = formatRuby(p);
+    if (isAnswered && state.highlight && html.includes(evHtml)) {
+      html = html.replace(evHtml, `<mark class="ev-highlight">${evHtml}</mark>`);
+    }
+    return `<p>${html}</p>`;
+  }).join("");
+
+  // Question & Options
+  document.getElementById("questionStem").innerHTML = `問い：${formatRuby(item.question)}`;
+  const optList = document.getElementById("optionsList");
+  optList.innerHTML = item.options.map((opt, oi) => {
+    let cls = "";
+    if (isAnswered) {
+      if (oi === item.ans) cls = "correct";
+      else if (oi === userChoice) cls = "wrong";
+    }
+    return `
+      <button class="opt-btn jp ${cls}" ${isAnswered ? "disabled" : ""} onclick="chooseOption(${oi})">
+        <span class="opt-num">${oi + 1}</span>
+        <span>${formatRuby(opt)}</span>
+      </button>
+    `;
+  }).join("");
+
+  // Analysis Box
+  const aBox = document.getElementById("analysisBox");
+  if (isAnswered) {
+    aBox.classList.add("open");
+    const isOk = userChoice === item.ans;
+    const rb = document.getElementById("resultBanner");
+    rb.style.color = isOk ? "var(--green)" : "var(--red)";
+    rb.textContent = isOk
+      ? `🎉 Chính xác! Đáp án đúng là số ${item.ans + 1}.`
+      : `❌ Chưa chính xác (bạn chọn ${userChoice + 1}, đáp án đúng là ${item.ans + 1}).`;
+
+    document.getElementById("toggleHighlightBtn").classList.toggle("on", !!state.highlight);
+
+    document.getElementById("subPanelExplain").innerHTML = item.explain.map((ex, ei) => `
+      <div class="explain-item" style="${ei === item.ans ? 'border-left:4px solid var(--green);' : ''}">
+        <strong>Đáp án ${ei + 1}:</strong> ${ex}
+      </div>
+    `).join("");
+
+    document.getElementById("subPanelTrans").textContent = item.trans;
+
+    document.getElementById("subPanelVocab").innerHTML = item.vocab.map(([w, r, m]) => `
+      <div class="vocab-row">
+        <div><strong class="jp" style="font-size:15px;">${w}</strong> <span class="jp" style="font-size:12px; color:var(--primary);">(${r})</span>: ${m}</div>
+        <button class="mini-btn" onclick="speakWord('${w}')">🔊</button>
+      </div>
+    `).join("");
+
+    document.getElementById("personalMemoInput").value = state.notes[item.id] || "";
+    switchSubPanel(activeSub);
+  } else {
+    aBox.classList.remove("open");
+  }
+}
+
+window.speakWord = (w) => {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(w);
+  u.lang = "ja-JP"; u.rate = 0.9;
+  window.speechSynthesis.speak(u);
+};
+
+window.chooseOption = (oi) => {
+  const item = READING_DATA[idx];
+  state.solved[item.id] = oi;
+  clearInterval(timerInt);
+  saveState(true);
+  renderAll();
+  if (oi === item.ans) showToast("Chính xác! Đã tô sáng dẫn chứng trong bài.", "ok");
+};
+
+function switchSubPanel(sub) {
+  activeSub = sub;
+  document.querySelectorAll("#analysisSubTabs .sub-tab").forEach(b => b.classList.toggle("active", b.dataset.sub === sub));
+  document.getElementById("subPanelExplain").style.display = sub === "explain" ? "flex" : "none";
+  document.getElementById("subPanelTrans").style.display = sub === "trans" ? "block" : "none";
+  document.getElementById("subPanelVocab").style.display = sub === "vocab" ? "grid" : "none";
+}
+document.querySelectorAll("#analysisSubTabs .sub-tab").forEach(b => b.onclick = () => switchSubPanel(b.dataset.sub));
+
+let memoT = null;
+document.getElementById("personalMemoInput").addEventListener("input", e => {
+  const id = READING_DATA[idx].id;
+  if (e.target.value.trim()) state.notes[id] = e.target.value; else delete state.notes[id];
+  clearTimeout(memoT);
+  memoT = setTimeout(() => {
+    saveState(true);
+    const h = document.getElementById("memoSavedHint"); h.style.opacity = 1;
+    setTimeout(() => h.style.opacity = 0, 1200);
+  }, 450);
+});
+
+document.getElementById("themeToggle").onclick = () => { state.dark = !state.dark; saveState(false); renderAll(); };
+document.getElementById("toggleFuriBtn").onclick = () => { state.furigana = !state.furigana; saveState(false); renderAll(); showToast(state.furigana ? "Đã bật Furigana" : "Đã ẩn Furigana (luyện đọc thật)"); };
+document.getElementById("fontDownBtn").onclick = () => { state.fontSize = Math.max(14, state.fontSize - 1); saveState(false); renderAll(); };
+document.getElementById("fontUpBtn").onclick = () => { state.fontSize = Math.min(23, state.fontSize + 1); saveState(false); renderAll(); };
+document.getElementById("toggleHighlightBtn").onclick = () => { state.highlight = !state.highlight; saveState(false); renderAll(); };
+document.getElementById("speakPassageBtn").onclick = () => toggleSpeak(READING_DATA[idx].paras.join(" "));
+document.getElementById("starPassageBtn").onclick = () => {
+  const id = READING_DATA[idx].id;
+  state.stars[id] = !state.stars[id];
+  saveState(true); renderAll();
+  showToast(state.stars[id] ? "Đã gắn sao ★ bài đọc" : "Đã bỏ sao");
+};
+document.getElementById("resetCurrentBtn").onclick = () => {
+  delete state.solved[READING_DATA[idx].id];
+  saveState(true); renderAll(); startTimer();
+};
+document.getElementById("prevBtn").onclick = () => selectPassage((idx - 1 + READING_DATA.length) % READING_DATA.length);
+document.getElementById("nextBtn").onclick = () => selectPassage((idx + 1) % READING_DATA.length);
+
+renderAll();
+startTimer();
+initFirebase();
+</script>
+</body>
+</html>

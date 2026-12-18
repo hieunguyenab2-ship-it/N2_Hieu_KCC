@@ -69,6 +69,7 @@
   .p-kanji { background: #eef2ff; color: #4f46e5; }
   .p-gram  { background: #f5f3ff; color: #7c3aed; }
   .p-read  { background: #f0f9ff; color: #0284c7; }
+  .p-exam  { background: #fff7ed; color: #ea580c; }
   .big-kanji { font-size: 32px; font-weight: 900; }
   .card-title { font-size: 19px; font-weight: 800; }
   .card-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
@@ -158,6 +159,19 @@
         <span style="color:#0284c7;">Mở học →</span>
       </div>
     </a>
+    <a class="hub-card" href="n2-taisaku-luyende-cloud.html">
+      <div class="card-head">
+        <span class="pill p-exam">24 ĐỀ • 614 CÂU</span>
+        <span class="big-kanji jp" style="color:#ea580c;">試験</span>
+      </div>
+      <div class="card-title">Luyện Đề N2 — Taisaku Từ Vựng &amp; Kanji</div>
+      <div class="card-desc">Trọn bộ 4 Đề Tổng Hợp + 10 Bài Kanji + 10 Bài Từ Vựng (đủ 6 Mondai), bấm giờ thi thử JLPT, ôn câu sai &amp; giải thích chi tiết.</div>
+      <div class="bar-track"><div class="bar-fill" id="examBar" style="background:linear-gradient(90deg,#ea580c,#4f46e5);"></div></div>
+      <div class="card-foot">
+        <span id="examStat">Đã đúng: 0 / 614 câu</span>
+        <span style="color:#ea580c;">Luyện đề →</span>
+      </div>
+    </a>
   </div>
 
   <div class="sub-panel">
@@ -197,6 +211,9 @@ document.getElementById("gramStat").textContent = `Đã thuộc: ${gDone} / 144 
 document.getElementById("gramBar").style.width = `${Math.round(gDone/144*100)}%`;
 
 try { const rd = JSON.parse(localStorage.getItem("n2_dochieu_junbi_v1") || "null"); const rDone = rd && rd.solved ? Object.keys(rd.solved).length : 0; document.getElementById("readStat").textContent = `Đã làm: ${rDone} / 86 câu (${Math.round(rDone/86*100)}%)`; document.getElementById("readBar").style.width = `${Math.round(rDone/86*100)}%`; } catch(e) {}
+
+
+try { const td = JSON.parse(localStorage.getItem("n2_taisaku_tests_21_24_v1") || "null"); const tOk = td && td.history ? Object.values(td.history).filter(v => v && v.ok).length : 0; document.getElementById("examStat").textContent = `Đã đúng: ${tOk} / 614 câu (${Math.round(tOk/614*100)}%)`; document.getElementById("examBar").style.width = `${Math.round(tOk/614*100)}%`; } catch(e) {}
 
 const linksEl = document.getElementById("lessonLinks");
 for (let i = 1; i <= 21; i++) {
